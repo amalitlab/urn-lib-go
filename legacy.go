@@ -54,6 +54,19 @@ func ValidateUrnType(parsed LegacyParsedURN, expected string) *string {
 	if parsed.Type == "loc" && expected == "node" {
 		return nil
 	}
-	msg := "Expected " + expected + " URN (hrn:" + expected + ":...), got hrn:" + parsed.Type + ":..."
+	msg := "Expected " + expected + " URN (" + refusalSpelling(expected) + "...), got " + refusalSpelling(parsed.Type) + "..."
 	return &msg
+}
+
+// refusalSpelling is the prefix a refusal names a type by (#66): what a caller
+// should write. The parsed type stays "memory", but the emitted scheme word is
+// "mem", and a loc is written "loc:", since no hrn:loc: URN exists.
+func refusalSpelling(typ string) string {
+	switch typ {
+	case "loc":
+		return "loc:"
+	case "memory":
+		typ = "mem"
+	}
+	return CanonicalScheme + ":" + typ + ":"
 }
