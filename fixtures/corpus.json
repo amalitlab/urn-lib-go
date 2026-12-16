@@ -36,7 +36,8 @@
       "v28 adds the federation refusal (urn-lib-js#27, hadron-server#700, cor:urn:010:02): a complete, otherwise valid URN followed by `@<instance>` (`<urn>@<instance>`; the instance a dotted DNS hostname: TWO or more dot-separated labels of ASCII letters, digits and inner hyphens, 1-63 characters each, so an `@` inside a final atom such as v24's `ke@y` keeps its charset refusal) is refused with the new reason `federation-not-supported` and offendingSegment `@<instance>`; it is never parsed and the suffix is never stripped. The URN is the text before the LAST `@`, judged by the same function: parseUrn takes any v1 or flat-v2 URN (a legacy `@<handle>` or `user:<handle>` owner and a `#data` fragment included); parseUrnV2 and its typed parsers take flat v2 only, so a v1 URN with a suffix keeps its v2 refusal. Only an input refused today can change: one whose text before the last `@` is not a URN, or whose suffix is not a hostname (`hrn:mem:a@b:slug`, an empty, single-label, hyphen-led or underscore instance, a second `@`, a fragment after the instance, an `@` inside an atom), keeps today's reason, and the legacy `@holger` / `user:holger` owner inputs parse exactly as before. The boundary gate assertFullyQualifiedUrn (and so splitNodeUrn / splitEdgeUrn, which call it) refuses the same inputs: it throws UrnNotQualifiedError whose parseCause is the federation-not-supported UrnParseError, so a gate never passes a federated URN as local and a decomposer never reports `loc@other.example` as a loc; a bare (unprefixed) input is judged as the expected type. A case's `parseCause` (with throwsQualified) pins that cause's reason. Only parseUrn's own federation verdict counts there, so every other input keeps its qualification answer (a single-label or trailing-dot suffix still passes the shape gate). parseDisplayUrn is a non-validating chip renderer: it renders a federated input as given, suffix intact (never stripped), pinned. The instance grammar's edges are pinned: an uppercase instance and a nested dotted one are refused as federation, a 63-character label is, a 64-character one keeps slug-too-long, a trailing dot keeps invalid-charset. A v2-only type through parseUrn keeps unknown-type (its text before the `@` is not a v1 URN either), while parseUrnV2 refuses it as federation. When the text before the `@` is itself refused, the INPUT's own refusal stands (its reason and offendingSegment), never the core's: two cases pin that. urn-lib-go conforms through urn-lib-go#16. Each new case carries onMain as in v27.",
       "v29 adds follow-up pins and one new reason. `action` is not a registered type yet (the grant-Action shape is decided as a word but not built), so its two refusals pin today's behaviour and will change when that shape lands. Also: under-arity isFlatV2 pins for worker, ticker, agenttask, appevent, grant and appkey; App-key and Grant composer cases (case preserved, no id format); five parseUrnV2 fragment refusals (urn-lib-js#16). parseSecretUrnV2 refuses a well-formed URN of another type with the new reason `wrong-type`. The v1 secret arm reports one offendingSegment, the second path segment, for every over-long input, by convention: it is not necessarily the surplus one. A bare flat memory input with `@<instance>` now carries parseCause at the boundary gate. Cleanup: exact duplicate cases are removed, throwsAny secret cases already covered by a pinned case are removed, and the remaining secret ones pin their reason.",
       "v30 closes a hole in the v28 boundary gate (urn-lib-js#60 / urn-lib-go#41, cor:urn:010:01, cor:urn:010:02): the gate asked only parseUrn about the text before the last `@`, so a reference parseUrn refuses but the gate's own shape check accepts (a two-atom hrn:memory or @<handle> hrn:mem form, a bare @<handle> or user:<handle>:: owner form) passed as local with the suffix inside its last segment. The gate now ALSO refuses with federation-not-supported when it would itself accept the text before the last `@` for the expected type and the suffix is a dotted hostname; splitNodeUrn and splitEdgeUrn inherit this. parseUrn and parseUrnV2 do not change, a suffix that is not a hostname keeps its answer, and the acme.com::specs@other.example row pins the v1 memory form that was already refused. This supersedes the v28 sentence that only parseUrn's federation verdict counts at the gate. With stacked suffixes the rule applies to the last split, so an even number of trailing hostname suffixes is still accepted as before. Each new case carries onMain as in v27.",
-      "v31 refuses stacked suffixes at the boundary gate (cor:urn:010:01 allows one `@<instance>`): assertFullyQualifiedUrn, and so splitNodeUrn and splitEdgeUrn, refuses an input whose text before the last hostname suffix itself ends in a hostname suffix, for any number of suffixes, and with NO parseCause (it is not the federation refusal). The `@<handle>` owner sigil in root position is not a suffix. parseUrn and parseUrnV2 keep the input's original refusal. This supersedes the v30 sentence that an even number of trailing hostname suffixes is accepted. Each new case carries onMain as in v27."
+      "v31 refuses stacked suffixes at the boundary gate (cor:urn:010:01 allows one `@<instance>`): assertFullyQualifiedUrn, and so splitNodeUrn and splitEdgeUrn, refuses an input whose text before the last hostname suffix itself ends in a hostname suffix, for any number of suffixes, and with NO parseCause (it is not the federation refusal). The `@<handle>` owner sigil in root position is not a suffix. parseUrn and parseUrnV2 keep the input's original refusal. This supersedes the v30 sentence that an even number of trailing hostname suffixes is accepted. Each new case carries onMain as in v27.",
+      "v32 (urn-lib-js#66): the validateUrnType refusal names a type by the prefix a caller writes, on the expected and the received side: a memory is hrn:mem: (the parsed type stays `memory`; hrn:mem: and hrn:memory: inputs report the same), a loc is loc: (no hrn:loc: URN exists). Two earlier cases change their out to match; the new cases pin a received memory in both input spellings (the v1 one with its :: form) and an expected loc. Each new case carries onMain."
     ],
     "source": "hadron-server/src/lib/urn.ts"
   },
@@ -515,7 +516,8 @@
         "hrn:mem:acme.com:specs",
         "org"
       ],
-      "out": "Expected org URN (hrn:org:...), got hrn:mem:..."
+      "out": "Expected org URN (hrn:org:...), got hrn:mem:...",
+      "onMain": "red"
     },
     {
       "fn": "validateUrnTypeFromInput",
@@ -523,7 +525,17 @@
         "hrn:memory:acme.com::specs",
         "org"
       ],
-      "out": "Expected org URN (hrn:org:...), got hrn:mem:..."
+      "out": "Expected org URN (hrn:org:...), got hrn:mem:...",
+      "onMain": "red"
+    },
+    {
+      "fn": "validateUrnTypeFromInput",
+      "in": [
+        "hrn:org:acme.com",
+        "loc"
+      ],
+      "out": "Expected loc URN (loc:...), got hrn:org:...",
+      "onMain": "red"
     },
     {
       "fn": "parseUrn",
