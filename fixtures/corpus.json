@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "corpusVersion": 31,
+    "corpusVersion": 32,
     "grammar": "v1-parity",
     "note": [
       "Language-agnostic conformance corpus. Every urn-lib implementation (js, go, ...) MUST run these. Each case: {fn, in:[args], out?:value, throws?:reasonCode}. `out` present = expected return; `throws` present = expected UrnParseError.reason; neither = void call that must not throw. `throwsAny: true` = the call must throw, with the reason deliberately UNPINNED (any error satisfies it; use `throws` when the reason matters). `offendingSegment` = with `throws`, the parse error exposes the offending part of the input, and it equals the value. `throwsQualified: true` = the call must throw the qualification error (not a parse error). `parseCause` = with `throwsQualified`: the qualification error exposes the underlying parse error, and that error's reason code equals the value; when a `throwsQualified` case states no `parseCause`, the qualification error carries no underlying parse error. `onMain` = documentation only, on cases added from v27 on: \"green\" if the case passed on main when it was added, \"red\" if it did not; the expectation itself is the contract. This is the CONTRACT; ported from hadron-server src/lib/urn.ts. Grammar-v2 cases (flat forms, apprun, #data) are present from v4/v5 onward (see below).",
@@ -499,7 +499,7 @@
         "hrn:org:acme.com",
         "memory"
       ],
-      "out": "Expected memory URN (hrn:memory:...), got hrn:org:..."
+      "out": "Expected memory URN (hrn:mem:...), got hrn:org:..."
     },
     {
       "fn": "validateUrnTypeFromInput",
@@ -507,7 +507,23 @@
         "loc:foo",
         "memory"
       ],
-      "out": "Expected memory URN (hrn:memory:...), got hrn:loc:..."
+      "out": "Expected memory URN (hrn:mem:...), got loc:..."
+    },
+    {
+      "fn": "validateUrnTypeFromInput",
+      "in": [
+        "hrn:mem:acme.com:specs",
+        "org"
+      ],
+      "out": "Expected org URN (hrn:org:...), got hrn:mem:..."
+    },
+    {
+      "fn": "validateUrnTypeFromInput",
+      "in": [
+        "hrn:memory:acme.com::specs",
+        "org"
+      ],
+      "out": "Expected org URN (hrn:org:...), got hrn:mem:..."
     },
     {
       "fn": "parseUrn",
