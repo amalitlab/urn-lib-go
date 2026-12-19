@@ -2,7 +2,7 @@
 
 Hadron URN compose / parse / normalize for Go.
 
-Paired with [`urn-lib-js`](https://github.com/hadron-memory/urn-lib-js). Both
+Paired with [`urn-lib-js`](https://github.com/amalitlab/urn-lib-js). Both
 implementations run the **same conformance corpus** (`fixtures/corpus.json`) —
 the corpus is the contract, so the two languages cannot drift. This exists to
 replace the copy-pasted URN parsers that had already drifted across
@@ -29,7 +29,7 @@ helpers, then the **grammar-v2 flat forms** (hadron-server#694).
 ## Usage
 
 ```go
-import urn "github.com/hadron-memory/urn-lib-go"
+import urn "github.com/amalitlab/urn-lib-go"
 
 urn.NormalizeUrnForLookup("acme.com::specs::cor:urn") // "acme.com:specs:cor:urn"
 
