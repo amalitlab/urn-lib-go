@@ -110,7 +110,7 @@ var v2ReservedRoots = map[string]bool{"server": true, "platform": true}
 // validAiConfShape reports whether `segments` (everything after the root) is a
 // legal aiconf shape. The kind word decides the arity: `org` takes exactly 2
 // (org:<name>), `app`/`agent` exactly 3 (<kind>:<owner-slug>:<name>), anything
-// else is refused. A AmalitServer owner has no URN form, so `server` is refused
+// else is refused. An AmalitServer owner has no URN form, so `server` is refused
 // as a kind. Under a reserved root the type takes exactly ONE part, the name.
 func validAiConfShape(root string, segments []string) bool {
 	if v2ReservedRoots[strings.ToLower(root)] {

@@ -8720,6 +8720,4586 @@
         "hrn:memory:acme.com::specs"
       ],
       "out": "ama:memory:acme.com::specs"
+    },
+    {
+      "fn": "validateOrgSlug",
+      "in": [
+        "hrn:org:acme.com"
+      ],
+      "throws": "org-urn-not-bare"
+    },
+    {
+      "fn": "parseUrnInput",
+      "in": [
+        "hrn:memory:acme.com::specs"
+      ],
+      "out": {
+        "type": "memory",
+        "value": "acme.com::specs"
+      }
+    },
+    {
+      "fn": "parseUrnInput",
+      "in": [
+        "hrn:secret:acme.com:key"
+      ],
+      "out": {
+        "type": "unknown",
+        "value": "hrn:secret:acme.com:key"
+      }
+    },
+    {
+      "fn": "validateUrnTypeFromInput",
+      "in": [
+        "hrn:memory:acme.com::specs",
+        "memory"
+      ],
+      "out": null
+    },
+    {
+      "fn": "validateUrnTypeFromInput",
+      "in": [
+        "hrn:org:acme.com",
+        "memory"
+      ],
+      "out": "Expected memory URN (ama:mem:...), got ama:org:..."
+    },
+    {
+      "fn": "validateUrnTypeFromInput",
+      "in": [
+        "hrn:mem:acme.com:specs",
+        "org"
+      ],
+      "out": "Expected org URN (ama:org:...), got ama:mem:...",
+      "onMain": "red"
+    },
+    {
+      "fn": "validateUrnTypeFromInput",
+      "in": [
+        "hrn:memory:acme.com::specs",
+        "org"
+      ],
+      "out": "Expected org URN (ama:org:...), got ama:mem:...",
+      "onMain": "red"
+    },
+    {
+      "fn": "validateUrnTypeFromInput",
+      "in": [
+        "hrn:org:acme.com",
+        "loc"
+      ],
+      "out": "Expected loc URN (loc:...), got ama:org:...",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com::specs::review:sort"
+      ],
+      "out": {
+        "type": "node",
+        "pathSegments": [
+          "acme.com",
+          "specs",
+          "review:sort"
+        ],
+        "parserCanonical": "ama:node:acme.com::specs::review:sort",
+        "inputForm": "hrn:node:acme.com::specs::review:sort",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": true
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com::agent:juno::system"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "acme.com",
+          "juno",
+          "system"
+        ],
+        "parserCanonical": "ama:memory:acme.com::juno::system",
+        "inputForm": "hrn:memory:acme.com::agent:juno::system",
+        "parserRewrites": [
+          "legacy-urn-scheme",
+          "type-marker-optionality"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:acme.com::acme.com:coding"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "acme.com",
+          "coding"
+        ],
+        "parserCanonical": "ama:agent:acme.com::coding",
+        "inputForm": "hrn:agent:acme.com::acme.com:coding",
+        "parserRewrites": [
+          "legacy-urn-scheme",
+          "source-install-memory"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:loc:foo"
+      ],
+      "throws": "loc-segment-rejected"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:bogus:foo"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com::"
+      ],
+      "throws": "trailing-double-colon"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com::::specs"
+      ],
+      "throws": "empty-segment"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com:specs"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:system::specs"
+      ],
+      "throws": "reserved-word-slug"
+    },
+    {
+      "fn": "isParserCanonical",
+      "in": [
+        "hrn:memory:acme.com::agent:juno::system"
+      ],
+      "out": false
+    },
+    {
+      "fn": "isParserCanonical",
+      "in": [
+        "hrn:mem:acme.com:specs"
+      ],
+      "out": false
+    },
+    {
+      "fn": "toParserCanonical",
+      "in": [
+        "hrn:memory:acme.com::specs"
+      ],
+      "out": "ama:memory:acme.com::specs"
+    },
+    {
+      "fn": "toParserCanonical",
+      "in": [
+        "hrn:mem:acme.com:specs"
+      ],
+      "out": "ama:mem:acme.com:specs"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:us.amalit.ai::coding-agent"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "us.amalit.ai",
+          "coding-agent"
+        ],
+        "parserCanonical": "ama:agent:us.amalit.ai::coding-agent",
+        "inputForm": "hrn:agent:us.amalit.ai::coding-agent",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:us.amalit.ai::coding-agent::system"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "us.amalit.ai",
+          "coding-agent",
+          "system"
+        ],
+        "parserCanonical": "ama:memory:us.amalit.ai::coding-agent::system",
+        "inputForm": "hrn:memory:us.amalit.ai::coding-agent::system",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:app:micromentor.org::coding-app"
+      ],
+      "out": {
+        "type": "app",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app"
+        ],
+        "parserCanonical": "ama:app:micromentor.org::coding-app",
+        "inputForm": "hrn:app:micromentor.org::coding-app",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:fake:foo"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:micromentor.org::app:coding-app::agent:us.amalit.ai:coding-agent"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "us.amalit.ai:coding-agent"
+        ],
+        "parserCanonical": "ama:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent",
+        "inputForm": "hrn:agent:micromentor.org::app:coding-app::agent:us.amalit.ai:coding-agent",
+        "parserRewrites": [
+          "legacy-urn-scheme",
+          "type-marker-optionality"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:org::::app"
+      ],
+      "throws": "empty-segment"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:org::app::"
+      ],
+      "throws": "trailing-double-colon"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:micromentor.org::coding-app::coding-agent::system"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "system"
+        ],
+        "parserCanonical": "ama:memory:micromentor.org::coding-app::coding-agent::system",
+        "inputForm": "hrn:memory:micromentor.org::coding-app::coding-agent::system",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:micromentor.org::coding-app::coding-agent::app-mem"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "app-mem"
+        ],
+        "parserCanonical": "ama:memory:micromentor.org::coding-app::coding-agent::app-mem",
+        "inputForm": "hrn:memory:micromentor.org::coding-app::coding-agent::app-mem",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:micromentor.org::coding-app::coding-agent::app-user:shadowbrush"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "app-user:shadowbrush"
+        ],
+        "parserCanonical": "ama:memory:micromentor.org::coding-app::coding-agent::app-user:shadowbrush",
+        "inputForm": "hrn:memory:micromentor.org::coding-app::coding-agent::app-user:shadowbrush",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:micromentor.org::coding-app::coding-agent::priv:shadowbrush"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "priv:shadowbrush"
+        ],
+        "parserCanonical": "ama:memory:micromentor.org::coding-app::coding-agent::priv:shadowbrush",
+        "inputForm": "hrn:memory:micromentor.org::coding-app::coding-agent::priv:shadowbrush",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:micromentor.org::coding-app::coding-agent::group-mem:eng-team"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "group-mem:eng-team"
+        ],
+        "parserCanonical": "ama:memory:micromentor.org::coding-app::coding-agent::group-mem:eng-team",
+        "inputForm": "hrn:memory:micromentor.org::coding-app::coding-agent::group-mem:eng-team",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:micromentor.org::coding-app::coding-agent::app-user:c0123abc456def789012345678"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "app-user:c0123abc456def789012345678"
+        ],
+        "parserCanonical": "ama:memory:micromentor.org::coding-app::coding-agent::app-user:c0123abc456def789012345678",
+        "inputForm": "hrn:memory:micromentor.org::coding-app::coding-agent::app-user:c0123abc456def789012345678",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:micromentor.org::coding-app::coding-agent::priv:01234567890abcdef0123456789abcde"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "priv:01234567890abcdef0123456789abcde"
+        ],
+        "parserCanonical": "ama:memory:micromentor.org::coding-app::coding-agent::priv:01234567890abcdef0123456789abcde",
+        "inputForm": "hrn:memory:micromentor.org::coding-app::coding-agent::priv:01234567890abcdef0123456789abcde",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:micromentor.org::coding-app::coding-agent::app-user:foo bar"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "foo bar"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:loc:foo:bar"
+      ],
+      "throws": "loc-segment-rejected"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:org::loc:foo"
+      ],
+      "throws": "loc-segment-rejected"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:org:baragaun.com"
+      ],
+      "out": {
+        "type": "org",
+        "pathSegments": [
+          "baragaun.com"
+        ],
+        "parserCanonical": "ama:org:baragaun.com",
+        "inputForm": "hrn:org:baragaun.com",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com::foo bar"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "foo bar"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com::system"
+      ],
+      "throws": "reserved-word-slug",
+      "offendingSegment": "system"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com::Agent"
+      ],
+      "throws": "reserved-word-slug",
+      "offendingSegment": "Agent"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com::aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-toolong"
+      ],
+      "throws": "slug-too-long"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "us.amalit.ai:coding-agent"
+        ],
+        "parserCanonical": "ama:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent",
+        "inputForm": "hrn:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:micromentor.org::coding-app::competitor.com:coding-agent"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "competitor.com:coding-agent"
+        ],
+        "parserCanonical": "ama:agent:micromentor.org::coding-app::competitor.com:coding-agent",
+        "inputForm": "hrn:agent:micromentor.org::coding-app::competitor.com:coding-agent",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:us.amalit.ai::us.amalit.ai:coding-agent::system"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "us.amalit.ai",
+          "coding-agent",
+          "system"
+        ],
+        "parserCanonical": "ama:memory:us.amalit.ai::coding-agent::system",
+        "inputForm": "hrn:memory:us.amalit.ai::us.amalit.ai:coding-agent::system",
+        "parserRewrites": [
+          "legacy-urn-scheme",
+          "source-install-memory"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:micromentor.org::coding-app::coding-agent::system::review:sort-imports"
+      ],
+      "out": {
+        "type": "node",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "system",
+          "review:sort-imports"
+        ],
+        "parserCanonical": "ama:node:micromentor.org::coding-app::coding-agent::system::review:sort-imports",
+        "inputForm": "hrn:node:micromentor.org::coding-app::coding-agent::system::review:sort-imports",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": true
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:prompt:micromentor.org::coding-app::coding-agent::system::notify"
+      ],
+      "out": {
+        "type": "prompt",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "system",
+          "notify"
+        ],
+        "parserCanonical": "ama:prompt:micromentor.org::coding-app::coding-agent::system::notify",
+        "inputForm": "hrn:prompt:micromentor.org::coding-app::coding-agent::system::notify",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:micromentor.org::coding-app::coding-agent"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent"
+        ],
+        "parserCanonical": "ama:agent:micromentor.org::coding-app::coding-agent",
+        "inputForm": "hrn:agent:micromentor.org::coding-app::coding-agent",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": true
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:micromentor.org::app:coding-app::agent:us.amalit.ai:coding-agent::memory:app-mem"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "us.amalit.ai:coding-agent",
+          "app-mem"
+        ],
+        "parserCanonical": "ama:memory:micromentor.org::coding-app::us.amalit.ai:coding-agent::app-mem",
+        "inputForm": "hrn:memory:micromentor.org::app:coding-app::agent:us.amalit.ai:coding-agent::memory:app-mem",
+        "parserRewrites": [
+          "legacy-urn-scheme",
+          "type-marker-optionality"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:micromentor.org::app:coding-app::agent:coding-agent"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent"
+        ],
+        "parserCanonical": "ama:agent:micromentor.org::coding-app::coding-agent",
+        "inputForm": "hrn:agent:micromentor.org::app:coding-app::agent:coding-agent",
+        "parserRewrites": [
+          "legacy-urn-scheme",
+          "type-marker-optionality"
+        ],
+        "needsResolverCanonicalization": true
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:prompt:micromentor.org::coding-app::coding-agent::system::review:sort-imports"
+      ],
+      "out": {
+        "type": "prompt",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "coding-agent",
+          "system",
+          "review:sort-imports"
+        ],
+        "parserCanonical": "ama:prompt:micromentor.org::coding-app::coding-agent::system::review:sort-imports",
+        "inputForm": "hrn:prompt:micromentor.org::coding-app::coding-agent::system::review:sort-imports",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:app:@holger::gmail-app"
+      ],
+      "out": {
+        "type": "app",
+        "pathSegments": [
+          "@holger",
+          "gmail-app"
+        ],
+        "parserCanonical": "ama:app:@holger::gmail-app",
+        "inputForm": "hrn:app:@holger::gmail-app",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:@holger::inbox-triage"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "@holger",
+          "inbox-triage"
+        ],
+        "parserCanonical": "ama:agent:@holger::inbox-triage",
+        "inputForm": "hrn:agent:@holger::inbox-triage",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:@holger::inbox-triage"
+      ],
+      "out": {
+        "type": "memory",
+        "pathSegments": [
+          "@holger",
+          "inbox-triage"
+        ],
+        "parserCanonical": "ama:memory:@holger::inbox-triage",
+        "inputForm": "hrn:memory:@holger::inbox-triage",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:@holger::gmail-app::inbox-triage::system::review:sort-imports"
+      ],
+      "out": {
+        "type": "node",
+        "pathSegments": [
+          "@holger",
+          "gmail-app",
+          "inbox-triage",
+          "system",
+          "review:sort-imports"
+        ],
+        "parserCanonical": "ama:node:@holger::gmail-app::inbox-triage::system::review:sort-imports",
+        "inputForm": "hrn:node:@holger::gmail-app::inbox-triage::system::review:sort-imports",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": true
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:@holger::@holger:triage"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "@holger",
+          "triage"
+        ],
+        "parserCanonical": "ama:agent:@holger::triage",
+        "inputForm": "hrn:agent:@holger::@holger:triage",
+        "parserRewrites": [
+          "legacy-urn-scheme",
+          "source-install-memory"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:user:@holger"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "@holger"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:app:us.amalit.ai::@foo"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "@foo"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:app:@::gmail-app"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "@"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:us.amalit.ai::gmail-app::inbox-triage::system::@foo:bar"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "@foo"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:micromentor.org::coding-app::@holger:triage::system::review:foo"
+      ],
+      "out": {
+        "type": "node",
+        "pathSegments": [
+          "micromentor.org",
+          "coding-app",
+          "@holger:triage",
+          "system",
+          "review:foo"
+        ],
+        "parserCanonical": "ama:node:micromentor.org::coding-app::@holger:triage::system::review:foo",
+        "inputForm": "hrn:node:micromentor.org::coding-app::@holger:triage::system::review:foo",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": true
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agent:micromentor.org::app:gmail::agent:@holger:triage"
+      ],
+      "out": {
+        "type": "agent",
+        "pathSegments": [
+          "micromentor.org",
+          "gmail",
+          "@holger:triage"
+        ],
+        "parserCanonical": "ama:agent:micromentor.org::gmail::@holger:triage",
+        "inputForm": "hrn:agent:micromentor.org::app:gmail::agent:@holger:triage",
+        "parserRewrites": [
+          "legacy-urn-scheme",
+          "type-marker-optionality"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:memory:acme.com::mmdata",
+        "memory"
+      ]
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:prompt:acme.com::mmdata::leaf",
+        "node"
+      ]
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:org:acme.com",
+        "memory"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:loc:foo",
+        "node"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:acme.com::mmdata::review:sort"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:mmdata",
+        "loc": "review:sort"
+      }
+    },
+    {
+      "fn": "parseForRow",
+      "in": [
+        "hrn:agent:acme.com::app:coding-app::agent:foo.com:bar",
+        "1"
+      ],
+      "throws": "malformed-grammar"
+    },
+    {
+      "fn": "parseForRow",
+      "in": [
+        "hrn:node:acme.com:mmdata:review:sort",
+        "1"
+      ],
+      "out": {
+        "canonical": "hrn:node:acme.com:mmdata:review:sort",
+        "isLegacy": false
+      }
+    },
+    {
+      "fn": "parseForRow",
+      "in": [
+        "hrn:mem:acme.com:specs",
+        ""
+      ],
+      "out": {
+        "canonical": "hrn:mem:acme.com:specs",
+        "isLegacy": true
+      }
+    },
+    {
+      "fn": "parseForRow",
+      "in": [
+        "hrn:mem:acme.com::specs",
+        "1"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::stripe-key"
+      ],
+      "out": {
+        "type": "secret",
+        "pathSegments": [
+          "acme.com",
+          "stripe-key"
+        ],
+        "parserCanonical": "ama:secret:acme.com::stripe-key",
+        "inputForm": "hrn:secret:acme.com::stripe-key",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:@holger::stripe-key"
+      ],
+      "out": {
+        "type": "secret",
+        "pathSegments": [
+          "@holger",
+          "stripe-key"
+        ],
+        "parserCanonical": "ama:secret:@holger::stripe-key",
+        "inputForm": "hrn:secret:@holger::stripe-key",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:user:holger::stripe-key"
+      ],
+      "out": {
+        "type": "secret",
+        "pathSegments": [
+          "@holger",
+          "stripe-key"
+        ],
+        "parserCanonical": "ama:secret:@holger::stripe-key",
+        "inputForm": "hrn:secret:user:holger::stripe-key",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:@holger::app:gmail-app::stripe-key"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "app:gmail-app"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::memory:secureid::stripe-key"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "memory:secureid"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::agent:x::stripe-key"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "agent:x"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::app:x:y::stripe-key"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "app:x:y"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::app:ops::extra::stripe-key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mmdata:review:sort"
+      ],
+      "out": {
+        "type": "node",
+        "pathSegments": [
+          "acme.com",
+          "mmdata",
+          "review",
+          "sort"
+        ],
+        "parserCanonical": "ama:node:acme.com:mmdata:review:sort",
+        "inputForm": "hrn:node:acme.com:mmdata:review:sort",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:apprun:acme.com:chatbot:run_1"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:org:micromentor.org"
+      ],
+      "out": {
+        "type": "org",
+        "bareValue": "micromentor.org",
+        "fullUrn": "ama:org:micromentor.org"
+      }
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:apprun:us.amalit.ai:chatbot:run_123"
+      ],
+      "out": {
+        "type": "apprun",
+        "bareValue": "us.amalit.ai:chatbot:run_123",
+        "fullUrn": "ama:apprun:us.amalit.ai:chatbot:run_123"
+      }
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:user:@holger"
+      ],
+      "out": {
+        "type": "user",
+        "bareValue": "@holger",
+        "fullUrn": "ama:user:@holger"
+      }
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:secret:acme.com::stripe-key"
+      ],
+      "out": {
+        "type": "unknown",
+        "bareValue": "hrn:secret:acme.com::stripe-key",
+        "fullUrn": "ama:unknown:hrn:secret:acme.com::stripe-key"
+      }
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:secret:acme.com::stripe-key",
+        "memory"
+      ],
+      "out": {
+        "type": "unknown",
+        "bareValue": "hrn:secret:acme.com::stripe-key",
+        "fullUrn": "ama:unknown:hrn:secret:acme.com::stripe-key"
+      }
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:mem:acme.com:specs"
+      ],
+      "out": {
+        "type": "memory",
+        "bareValue": "acme.com:specs",
+        "fullUrn": "ama:mem:acme.com:specs"
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:org:baragaun.com"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "org",
+        "root": "baragaun.com",
+        "segments": []
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:user:holger"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "user",
+        "root": "holger",
+        "segments": []
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:holger:my-stuff"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "mem",
+        "root": "holger",
+        "segments": [
+          "my-stuff"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:baragaun.com:ops"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "mem",
+        "root": "baragaun.com",
+        "segments": [
+          "ops"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agent:acme.com:code-generator"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agent",
+        "root": "acme.com",
+        "segments": [
+          "code-generator"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:stripe-key"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "acme.com",
+        "segments": [
+          "stripe-key"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:baragaun.com:code-generator-system:tasks:run-bg-code-gen"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "node",
+        "root": "baragaun.com",
+        "segments": [
+          "code-generator-system",
+          "tasks",
+          "run-bg-code-gen"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:memory:acme.com::mmdata"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:acme.com::mmdata"
+      ],
+      "throws": "malformed-grammar"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:@holger:notes"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:bogus:x"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:acme.com:"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:mem:acme.com::mmdata"
+      ],
+      "out": false
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:memory:acme.com:mmdata"
+      ],
+      "out": false
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:node:baragaun.com:some-mem:some-loc#data"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:holger:stripe-key"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "holger",
+        "segments": [
+          "stripe-key"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:apprun:baragaun.com:dev-helper:01hxabc123"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "apprun",
+        "root": "baragaun.com",
+        "segments": [
+          "dev-helper",
+          "01hxabc123"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:apprun:baragaun.com:dev-helper"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:noderev:baragaun.com:code-generator-system:tasks:run-bg-code-gen:r3"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "noderev",
+        "root": "baragaun.com",
+        "segments": [
+          "code-generator-system",
+          "tasks",
+          "run-bg-code-gen",
+          "r3"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:noderev:baragaun.com:mem:loc"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:baragaun.com:some-mem:some-loc#data"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "node",
+        "root": "baragaun.com",
+        "segments": [
+          "some-mem",
+          "some-loc"
+        ],
+        "fragment": "data"
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:apprun:baragaun.com:dev-helper:01hxabc123#data"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "apprun",
+        "root": "baragaun.com",
+        "segments": [
+          "dev-helper",
+          "01hxabc123"
+        ],
+        "fragment": "data"
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:holger:notes#data"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:baragaun.com:some-mem:some-loc#bogus"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "#bogus"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:edge:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:edge:baragaun.com:ops:src-loc:rel:dst-loc"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "edge",
+        "root": "baragaun.com",
+        "segments": [
+          "ops",
+          "src-loc",
+          "rel",
+          "dst-loc"
+        ]
+      }
+    },
+    {
+      "fn": "parseNodeRevUrnV2",
+      "in": [
+        "hrn:noderev:baragaun.com:code-generator-system:tasks:run-bg-code-gen:r3"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "noderev",
+        "root": "baragaun.com",
+        "memory": "code-generator-system",
+        "loc": "tasks:run-bg-code-gen",
+        "rev": "r3"
+      }
+    },
+    {
+      "fn": "parseNodeRevUrnV2",
+      "in": [
+        "hrn:noderev:holger:notes:todo:r1"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "noderev",
+        "root": "holger",
+        "memory": "notes",
+        "loc": "todo",
+        "rev": "r1"
+      }
+    },
+    {
+      "fn": "parseNodeRevUrnV2",
+      "in": [
+        "hrn:node:baragaun.com:some-mem:some-loc"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:mem:acme.com:mmdata:review:sort",
+        "node"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:mem:acme.com:notes",
+        "app"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:worker:micromentor.org:mm-eng-team:iris"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "worker",
+        "root": "micromentor.org",
+        "segments": [
+          "mm-eng-team",
+          "iris"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:worker:acme.com:eng-team:mary-jane-2"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "worker",
+        "root": "acme.com",
+        "segments": [
+          "eng-team",
+          "mary-jane-2"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:worker:acme.com:eng-team"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:worker:acme.com:eng-team:iris:extra"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:worker:acme.com:eng-team:iris#data"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:worker:acme.com:eng-team:iris"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:worker:acme.com:eng-team:iris"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:worker:micromentor.org:mm-eng-team:iris"
+      ],
+      "out": {
+        "type": "worker",
+        "bareValue": "micromentor.org:mm-eng-team:iris",
+        "fullUrn": "ama:worker:micromentor.org:mm-eng-team:iris"
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:apprun:acme.com:app:run1#data"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc"
+      ],
+      "out": {
+        "type": "node",
+        "pathSegments": [
+          "acme.com",
+          "mem",
+          "loc"
+        ],
+        "parserCanonical": "ama:node:acme.com:mem:loc",
+        "inputForm": "hrn:node:acme.com:mem:loc",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:specs:cor:urn#data"
+      ],
+      "out": {
+        "type": "data",
+        "pathSegments": [
+          "acme.com",
+          "specs",
+          "cor",
+          "urn"
+        ],
+        "parserCanonical": "ama:node:acme.com:specs:cor:urn#data",
+        "inputForm": "hrn:node:acme.com:specs:cor:urn#data",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:data:acme.com::specs::cor:urn"
+      ],
+      "out": {
+        "type": "data",
+        "pathSegments": [
+          "acme.com",
+          "specs",
+          "cor:urn"
+        ],
+        "parserCanonical": "ama:data:acme.com::specs::cor:urn",
+        "inputForm": "hrn:data:acme.com::specs::cor:urn",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:worker:acme.com:eng-team:iris#data"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:mem:acme.com:specs#data"
+      ],
+      "throws": "fragment-unsupported",
+      "offendingSegment": "#data"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:edge:acme.com:mem:loc#data"
+      ],
+      "throws": "fragment-unsupported",
+      "offendingSegment": "#data"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc#bogus"
+      ],
+      "throws": "fragment-unsupported",
+      "offendingSegment": "#bogus"
+    },
+    {
+      "fn": "parseForRow",
+      "in": [
+        "hrn:node:acme.com:mem:loc#data",
+        "1"
+      ],
+      "out": {
+        "canonical": "hrn:node:acme.com:mem:loc#data",
+        "isLegacy": false
+      }
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:acme.com::specs::cor:urn#data"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "cor:urn",
+        "fragment": "data"
+      }
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:acme.com::specs::cor:urn"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "cor:urn"
+      }
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:acme.com:specs:cor:urn"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "cor:urn"
+      }
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "hrn:edge:acme.com::specs::a:b"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "a:b"
+      }
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "hrn:edge:acme.com:specs:a:b:c"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "a:b:c"
+      }
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "hrn:node:acme.com:specs:cor:urn"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:edge:acme.com:specs:a:b"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:micromentor.org::coding-app::coding-agent::app-mem::a:b"
+      ],
+      "out": {
+        "memoryUrn": "micromentor.org:coding-app:coding-agent:app-mem",
+        "loc": "a:b"
+      }
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "hrn:edge:micromentor.org::coding-app::coding-agent::app-mem::a:b"
+      ],
+      "out": {
+        "memoryUrn": "micromentor.org:coding-app:coding-agent:app-mem",
+        "loc": "a:b"
+      }
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:acme.com:specs:loc#bogus"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:acme.com::specs::loc#bogus"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "hrn:edge:acme.com:specs:a:b#data"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "hrn:edge:acme.com::specs::a:b#data"
+      ],
+      "throwsQualified": true
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com::mem::loc#data"
+      ],
+      "throws": "fragment-unsupported",
+      "offendingSegment": "#data"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc#"
+      ],
+      "throws": "fragment-unsupported",
+      "offendingSegment": "#"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:bad seg#data"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:worker:acme.com:eng-team:iris#bogus"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:micromentor.org:mm-eng-team:engineering"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "ticker",
+        "root": "micromentor.org",
+        "segments": [
+          "mm-eng-team",
+          "engineering"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:acme.com:eng-team:engineering-2"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "ticker",
+        "root": "acme.com",
+        "segments": [
+          "eng-team",
+          "engineering-2"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:acme.com:eng-team"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:acme.com:eng-team:engineering:extra"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:acme.com:eng-team:engineering#data"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:ticker:micromentor.org:mm-eng-team:engineering"
+      ],
+      "out": {
+        "type": "ticker",
+        "bareValue": "micromentor.org:mm-eng-team:engineering",
+        "fullUrn": "ama:ticker:micromentor.org:mm-eng-team:engineering"
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:ticker:acme.com:eng-team:engineering#data"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:ticker:acme.com:eng-team:engineering#bogus"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:acme.com::eng-team::engineering"
+      ],
+      "throws": "malformed-grammar"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:acme.com:eng-team:bad slug"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:acme.com:eng-team:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "throws": "slug-too-long"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:ticker:acme.com::eng-team::engineering"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:ticker:acme.com:eng-team:engineering:extra"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:micromentor.org:mm-eng-team:01hxtask"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agenttask",
+        "root": "micromentor.org",
+        "segments": [
+          "mm-eng-team",
+          "01hxtask"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team:01hxtask-2"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agenttask",
+        "root": "acme.com",
+        "segments": [
+          "eng-team",
+          "01hxtask-2"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team:01hxtask:extra"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team:01hxtask#data"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:AT3.405"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agenttask",
+        "root": "us.amalit.ai",
+        "segments": [
+          "amalit-dev-team",
+          "AT3.405"
+        ]
+      }
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:agenttask:micromentor.org:mm-eng-team:01hxtask"
+      ],
+      "out": {
+        "type": "agenttask",
+        "bareValue": "micromentor.org:mm-eng-team:01hxtask",
+        "fullUrn": "ama:agenttask:micromentor.org:mm-eng-team:01hxtask"
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team:01hxtask#data"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team:01hxtask#bogus"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:acme.com::eng-team::01hxtask"
+      ],
+      "throws": "malformed-grammar"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team:bad slug"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "throws": "slug-too-long"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:agenttask:acme.com::eng-team::01hxtask"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team:01hxtask:extra"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agenttask",
+        "root": "us.amalit.ai",
+        "segments": [
+          "amalit-dev-team",
+          "01a128ff8a4d760c8c0ec60b4759e080"
+        ]
+      }
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:cm2v8p9qx0000abc123def456"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agenttask",
+        "root": "us.amalit.ai",
+        "segments": [
+          "amalit-dev-team",
+          "cm2v8p9qx0000abc123def456"
+        ]
+      }
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:cm2v8p9qx0000abc123def456"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:ama:eng-team:resource"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "ticker",
+        "root": "ama",
+        "segments": [
+          "eng-team",
+          "resource"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:urn:eng-team:resource"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "ticker",
+        "root": "urn",
+        "segments": [
+          "eng-team",
+          "resource"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:01a128ff8a4d760c8c0ec60b4759e080:eng-team:resource"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "ticker",
+        "root": "01a128ff8a4d760c8c0ec60b4759e080",
+        "segments": [
+          "eng-team",
+          "resource"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:ticker:cm2v8p9qx0000abc123def456:eng-team:resource"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "ticker",
+        "root": "cm2v8p9qx0000abc123def456",
+        "segments": [
+          "eng-team",
+          "resource"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:ama:eng-team:resource"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agenttask",
+        "root": "ama",
+        "segments": [
+          "eng-team",
+          "resource"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:urn:eng-team:resource"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agenttask",
+        "root": "urn",
+        "segments": [
+          "eng-team",
+          "resource"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:01a128ff8a4d760c8c0ec60b4759e080:eng-team:resource"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agenttask",
+        "root": "01a128ff8a4d760c8c0ec60b4759e080",
+        "segments": [
+          "eng-team",
+          "resource"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:agenttask:cm2v8p9qx0000abc123def456:eng-team:resource"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "agenttask",
+        "root": "cm2v8p9qx0000abc123def456",
+        "segments": [
+          "eng-team",
+          "resource"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:acme:knowledge"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "mem",
+        "root": "acme",
+        "segments": [
+          "knowledge"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:ama:knowledge"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "mem",
+        "root": "ama",
+        "segments": [
+          "knowledge"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:urn:knowledge"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "mem",
+        "root": "urn",
+        "segments": [
+          "knowledge"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:01a128ff8a4d760c8c0ec60b4759e080:knowledge"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "mem",
+        "root": "01a128ff8a4d760c8c0ec60b4759e080",
+        "segments": [
+          "knowledge"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:cm2v8p9qx0000abc123def456:knowledge"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "mem",
+        "root": "cm2v8p9qx0000abc123def456",
+        "segments": [
+          "knowledge"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:micromentor.org:mm-eng-team:run-ci"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "eventcode",
+        "root": "micromentor.org",
+        "segments": [
+          "mm-eng-team",
+          "run-ci"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team:deploy:extra"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team:deploy#data"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team:"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:acme.com::eng-team::deploy"
+      ],
+      "throws": "malformed-grammar"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team:bad code"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "throws": "slug-too-long"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team:deploy:extra"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team:deploy"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team:deploy#data"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:eventcode:micromentor.org:mm-eng-team:run-ci"
+      ],
+      "out": {
+        "type": "eventcode",
+        "bareValue": "micromentor.org:mm-eng-team:run-ci",
+        "fullUrn": "ama:eventcode:micromentor.org:mm-eng-team:run-ci"
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:action:us.amalit.ai:team-agent:task.finish.open-children"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:action:acme.com:eng-team:deploy"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:eventcode:us.amalit.ai:team-agent:task.finish.open-children"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "eventcode",
+        "root": "us.amalit.ai",
+        "segments": [
+          "team-agent",
+          "task.finish.open-children"
+        ]
+      }
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:eventcode:acme.com:eng-team"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:app:mealplan:default"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "aiconf",
+        "root": "acme.com",
+        "segments": [
+          "app",
+          "mealplan",
+          "default"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:agent:coach:fast"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "aiconf",
+        "root": "acme.com",
+        "segments": [
+          "agent",
+          "coach",
+          "fast"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:server:default"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "aiconf",
+        "root": "server",
+        "segments": [
+          "default"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:platform:default"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "aiconf",
+        "root": "platform",
+        "segments": [
+          "default"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:team:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:server:x"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:server:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:ORG:x"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:org"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:org:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:app:x"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:app"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:app:x:y:z"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:agent:x"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:agent:x:y:z"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:default:x"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:server:org:x"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:server:app:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:server"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:platform:org:x"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:platform"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:org:x#data"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:org:bad-"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:org:bad_"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:acme.com:app:mealplan:bad-"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:server:bad-"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:aiconf:server:default"
+      ],
+      "out": false
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:aiconf:acme.com:org:x:y"
+      ],
+      "out": false
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:aiconf:server:org:x"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:SERVER:default"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "aiconf",
+        "root": "SERVER",
+        "segments": [
+          "default"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:SERVER:org:default"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:Server:default"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "aiconf",
+        "root": "Server",
+        "segments": [
+          "default"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:Server:org:default"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:PLATFORM:default"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "aiconf",
+        "root": "PLATFORM",
+        "segments": [
+          "default"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:aiconf:PLATFORM:org:default"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:aiconf:acme.com:org:default"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:aiconf:server:default"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:micromentor.org:mm-eng-team:01hxevent"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "appevent",
+        "root": "micromentor.org",
+        "segments": [
+          "mm-eng-team",
+          "01hxevent"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team:01hxevent-2"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "appevent",
+        "root": "acme.com",
+        "segments": [
+          "eng-team",
+          "01hxevent-2"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team:01hxevent:extra"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team:01hxevent#data"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team:"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team:bad slug"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "throws": "slug-too-long"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "appevent",
+        "root": "acme.com",
+        "segments": [
+          "eng-team",
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      }
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team:01hxevent:extra"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:appevent:micromentor.org:mm-eng-team:01hxevent"
+      ],
+      "out": {
+        "type": "appevent",
+        "bareValue": "micromentor.org:mm-eng-team:01hxevent",
+        "fullUrn": "ama:appevent:micromentor.org:mm-eng-team:01hxevent"
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:appevent:acme.com:eng-team:01hxevent#data"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:micromentor.org:mm-eng-team:0190f3a2b4c5d6e7f8091a2b3c4d5e70"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "grant",
+        "root": "micromentor.org",
+        "segments": [
+          "mm-eng-team",
+          "0190f3a2b4c5d6e7f8091a2b3c4d5e70"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team:0190f3a2b4c5d6e7f8091a2b3c4d5e6f:extra"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team:"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team:0190f3a2b4c5d6e7f8091a2b3c4d5e6f#data"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com::eng-team::0190f3a2b4c5d6e7f8091a2b3c4d5e6f"
+      ],
+      "throws": "malformed-grammar"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team:bad slug"
+      ],
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "throws": "slug-too-long"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "grant",
+        "root": "acme.com",
+        "segments": [
+          "eng-team",
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      }
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team:0190f3a2b4c5d6e7f8091a2b3c4d5e6f:extra"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:grant:acme.com:eng-team:0190f3a2b4c5d6e7f8091a2b3c4d5e6f#data"
+      ],
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:holger:app:gmail-app:stripe-key"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "holger",
+        "segments": [
+          "app",
+          "gmail-app",
+          "stripe-key"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "acme.com",
+        "segments": [
+          "app"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:app:app"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "acme.com",
+        "segments": [
+          "app",
+          "app",
+          "app"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:node:key"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "acme.com",
+        "segments": [
+          "app",
+          "node",
+          "key"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "acme.com",
+        "segments": [
+          "app",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:APP:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:App:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:memory:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:org:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:agent:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:user:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:mem:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:a:b"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops:key:extra"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:x:y:z:w"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops:key#data"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "#data"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com::app:ops::key"
+      ],
+      "throws": "malformed-grammar"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app::key"
+      ],
+      "throws": "malformed-grammar"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops:"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": ""
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:-ops:key"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "-ops"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops-:key"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "ops-"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops:key-"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "key-"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops:ke@y"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "ke@y"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:key"
+      ],
+      "throws": "slug-too-long",
+      "offendingSegment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "throws": "slug-too-long",
+      "offendingSegment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:server:app:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:platform:app:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:SERVER:app:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:Platform:app:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:sErVeR:app:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:server:key"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "server",
+        "segments": [
+          "key"
+        ]
+      }
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:secret:acme.com:APP:ops:key"
+      ],
+      "out": false
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:internal-ops:stripe-key"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "acme.com",
+        "ownerKind": "app",
+        "appSlug": "internal-ops",
+        "name": "stripe-key"
+      }
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:holger:app:gmail-app:token"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "holger",
+        "ownerKind": "app",
+        "appSlug": "gmail-app",
+        "name": "token"
+      }
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com:stripe-key"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "acme.com",
+        "ownerKind": "root",
+        "name": "stripe-key"
+      }
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "acme.com",
+        "ownerKind": "root",
+        "name": "app"
+      }
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com:APP:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:server:app:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:app:acme.com:ops"
+      ],
+      "throws": "wrong-type",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com::stripe-key"
+      ],
+      "throws": "malformed-grammar"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:ops:key#data"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "#data"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com:app:ops:key"
+      ],
+      "out": {
+        "type": "secret",
+        "pathSegments": [
+          "acme.com",
+          "app",
+          "ops",
+          "key"
+        ],
+        "parserCanonical": "ama:secret:acme.com:app:ops:key",
+        "inputForm": "hrn:secret:acme.com:app:ops:key",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com:app:ops"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com:memory:ops:key"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::memory:ops::key"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "memory:ops"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:user:holger::app:ops::key"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "app:ops"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:memory:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:org:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:agent:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:user:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:APP:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:App:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:x"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:x:y:z"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:x:app:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:x:y:z:w"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:server:app:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:platform:app:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:SERVER:app:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:Platform:app:x:y"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "throws": "slug-too-long"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:y"
+      ],
+      "throws": "slug-too-long"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "secret",
+        "root": "acme.com",
+        "segments": [
+          "app",
+          "x",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:secret:acme.com:app:x"
+      ],
+      "out": false
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com"
+      ],
+      "throws": "invalid-segment-shape"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc"
+      ],
+      "throws": "wrong-type",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::app:x::y"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "app:x"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::memory:x::y"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "memory:x"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:user:holger::app:gmail-app::stripe-key"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "app:gmail-app"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:@holger::memory:m::k"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "memory:m"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::app"
+      ],
+      "out": {
+        "type": "secret",
+        "pathSegments": [
+          "acme.com",
+          "app"
+        ],
+        "parserCanonical": "ama:secret:acme.com::app",
+        "inputForm": "hrn:secret:acme.com::app",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      }
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:us.amalit.ai:amalit-dev-team:cm3k7yq2v9w4x1z6ab5cd8ef"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "appkey",
+        "root": "us.amalit.ai",
+        "segments": [
+          "amalit-dev-team",
+          "cm3k7yq2v9w4x1z6ab5cd8ef"
+        ]
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:acme.com"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:acme.com:eng-team"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:acme.com:eng-team:01hxabckey0123456789abcdef:extra"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:acme.com:eng-team:"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:acme.com:eng-team:01hxabckey0123456789abcdef#data"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:acme.com::eng-team::01hxabckey0123456789abcdef"
+      ],
+      "throws": "malformed-grammar",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:acme.com:eng-team:bad slug"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:acme.com:eng-team:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "throws": "slug-too-long",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:appkey:acme.com:eng-team:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "appkey",
+        "root": "acme.com",
+        "segments": [
+          "eng-team",
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:appkey:acme.com:eng-team:01hxabckey0123456789abcdef:extra"
+      ],
+      "out": false,
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:appkey:acme.com:eng-team:01hxabckey0123456789abcdef#data"
+      ],
+      "throws": "unknown-type",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:user:holger@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:user:holger@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc#data@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc#data@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com::specs::cor:urn@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:app:@holger::gmail-app@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:user:holger::stripe-key@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com:stripe-key@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseNodeRevUrnV2",
+      "in": [
+        "hrn:noderev:acme.com:mem:loc:r1@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other.example"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:app:@holger::gmail-app@other.example"
+      ],
+      "throws": "malformed-grammar",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:mem:a@b:slug"
+      ],
+      "throws": "unknown-type",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:a@b:slug"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@-bad.example"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@a_b"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@a@b.example"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other.example#data"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:a@b.example:slug"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@localhost"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@localhost"
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:node:acme.com::mem::loc@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:mem:acme.com:slug@other.example",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other.example"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "hrn:edge:acme.com:mem:a@other.example"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other.example.",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:node:@holger::mem::loc",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:apprun:acme.com:app:run1@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:mem",
+        "loc": "loc@other"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@OTHER.Example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@OTHER.Example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@a.b.c.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@a.b.c.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example"
+      ],
+      "throws": "slug-too-long",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other.example."
+      ],
+      "throws": "invalid-charset",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:apprun:acme.com:app:run1@other.example"
+      ],
+      "throws": "unknown-type",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:apprun:acme.com:app:run1@other.example"
+      ],
+      "throws": "federation-not-supported",
+      "offendingSegment": "@other.example",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseDisplayUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@other.example"
+      ],
+      "out": {
+        "type": "node",
+        "bareValue": "acme.com:mem:loc@other.example",
+        "fullUrn": "ama:node:acme.com:mem:loc@other.example"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem@other.example"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "mem@other.example",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:lo@c@other.example"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "lo@c@other.example",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:action:acme.com:eng-team:deploy#data"
+      ],
+      "throws": "unknown-type",
+      "onMain": "green"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:worker:acme.com:eng-team"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:ticker:acme.com:eng-team"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:agenttask:acme.com:eng-team"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:appevent:acme.com:eng-team"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:appkey:acme.com:eng-team"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team:0190f3a2-b4c5-d6e7-f809-1a2b3c4d5e6f"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "grant",
+        "root": "acme.com",
+        "segments": [
+          "eng-team",
+          "0190f3a2-b4c5-d6e7-f809-1a2b3c4d5e6f"
+        ]
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:grant:acme.com:eng-team:01HXGRANT"
+      ],
+      "out": {
+        "scheme": "ama",
+        "type": "grant",
+        "root": "acme.com",
+        "segments": [
+          "eng-team",
+          "01HXGRANT"
+        ]
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc#bogus"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:edge:acme.com:mem:loc#data"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:acme.com:specs#data"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com::mem::loc#data"
+      ],
+      "throws": "malformed-grammar",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc#"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:server:app:ops:key"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:server:key"
+      ],
+      "out": {
+        "type": "secret",
+        "pathSegments": [
+          "server",
+          "key"
+        ],
+        "parserCanonical": "ama:secret:server:key",
+        "inputForm": "hrn:secret:server:key",
+        "parserRewrites": [
+          "legacy-urn-scheme"
+        ],
+        "needsResolverCanonicalization": false
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "isFlatV2",
+      "in": [
+        "hrn:secret:server:app:ops:key"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::app:internal-ops::stripe-key::x"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "app:internal-ops",
+      "onMain": "red"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:x:-y"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "-y",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:secret:acme.com:app:x@y:name"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "x@y",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com:a:b"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com:memory:x:y"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:server:app:x:y"
+      ],
+      "throws": "invalid-segment-shape",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:secret:acme.com::app:internal-ops::stripe-key"
+      ],
+      "throws": "malformed-grammar",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseSecretUrnV2",
+      "in": [
+        "hrn:app:acme.com:-ops"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "-ops",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:secret:acme.com::key::extra"
+      ],
+      "throws": "invalid-segment-shape",
+      "offendingSegment": "key",
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:memory:acme.com:slug@other.example",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:mem:@holger:notes@other.example",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:prompt:acme.com:mem:loc@other.example"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "hrn:edge:@holger:notes:loc@other.example"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:memory:acme.com:slug",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com:slug@other.example"
+      ],
+      "onMain": "green",
+      "throws": "invalid-charset",
+      "offendingSegment": "slug@other.example"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:memory:acme.com:slug@other.example"
+      ],
+      "onMain": "green",
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:mem:@holger:notes",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:mem:@holger:notes@other.example"
+      ],
+      "onMain": "green",
+      "throws": "unknown-type"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:@holger:notes@other.example"
+      ],
+      "onMain": "green",
+      "throws": "invalid-charset",
+      "offendingSegment": "@holger"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:memory:acme.com:slug@localhost",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:memory:acme.com:slug@a.example@a.example",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:memory:acme.com:slug@a.example@b.example@a.example",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@a.example@b.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@a.example@a.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "hrn:edge:acme.com:mem:loc@a.example@a.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "hrn:user:@jo.example@other.example",
+        "user"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "green"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:memory:acme.com:slug@a.example@a.example"
+      ],
+      "onMain": "green",
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrn",
+      "in": [
+        "hrn:node:acme.com:mem:loc@a.example@a.example"
+      ],
+      "onMain": "green",
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:mem:acme.com:slug@a.example@a.example"
+      ],
+      "onMain": "green",
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "parseUrnV2",
+      "in": [
+        "hrn:node:acme.com:mem:loc@a.example@a.example"
+      ],
+      "onMain": "green",
+      "throws": "invalid-charset"
+    },
+    {
+      "fn": "validateOrgSlug",
+      "in": [
+        "hrn"
+      ],
+      "throws": "reserved-word-slug",
+      "offendingSegment": "hrn"
+    },
+    {
+      "fn": "validateOrgSlug",
+      "in": [
+        "HRN"
+      ],
+      "throws": "reserved-word-slug",
+      "offendingSegment": "HRN"
+    },
+    {
+      "fn": "validateOrgSlug",
+      "in": [
+        "AMA"
+      ],
+      "throws": "reserved-word-slug",
+      "offendingSegment": "AMA"
     }
   ]
 }
