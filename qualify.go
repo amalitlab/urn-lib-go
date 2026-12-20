@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// API-boundary URN qualification (spec 022). Ported verbatim from hadron-server
+// API-boundary URN qualification (spec 022). Ported verbatim from amalit-server
 // src/lib/urn.ts. AssertFullyQualifiedUrn / SplitNodeUrn return a
 // *NotQualifiedError (distinct from *ParseError) — the boundary gate.
 

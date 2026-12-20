@@ -3,7 +3,7 @@ package urn
 import "regexp"
 
 // Legacy (pre-spec-021) URN format/parse/validate surface. Ported verbatim from
-// hadron-server src/lib/urn.ts. New code should prefer the canonical parser (a
+// amalit-server src/lib/urn.ts. New code should prefer the canonical parser (a
 // later increment); these exist for callers that predate it.
 
 // LegacyParsedURN is the result of ParseUrnInput. JSON tags match the corpus.

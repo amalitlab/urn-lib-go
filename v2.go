@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Grammar v2 — the FLAT, pool-rooted forms (hadron-server#694, decision
+// Grammar v2 — the FLAT, pool-rooted forms (amalit-server#694, decision
 // D-2026-07-15-001). ADDITIVE and coexisting with the v1 surface. See
 // urn-lib-js src/v2.ts for the full contract.
 //
@@ -110,7 +110,7 @@ var v2ReservedRoots = map[string]bool{"server": true, "platform": true}
 // validAiConfShape reports whether `segments` (everything after the root) is a
 // legal aiconf shape. The kind word decides the arity: `org` takes exactly 2
 // (org:<name>), `app`/`agent` exactly 3 (<kind>:<owner-slug>:<name>), anything
-// else is refused. A HadronServer owner has no URN form, so `server` is refused
+// else is refused. A AmalitServer owner has no URN form, so `server` is refused
 // as a kind. Under a reserved root the type takes exactly ONE part, the name.
 func validAiConfShape(root string, segments []string) bool {
 	if v2ReservedRoots[strings.ToLower(root)] {
@@ -335,7 +335,7 @@ func ComposeGrantUrnV2(root, app, grantID string) (string, error) {
 }
 
 // ComposeAppKeyUrnV2 composes hrn:appkey:<root>:<app>:<key-id> (cor:urn:010:01
-// App key row, Decided Holger 2026-11-26, answer A on hadron-server#4528). The
+// App key row, Decided Holger 2026-11-26, answer A on amalit-server#4528). The
 // leaf is the key's id, never its label, preview or hash; the URN is computed,
 // not stored. The id follows the ordinary atom rules only — the server's Prisma
 // default is a cuid and its client extension mints its own ids, so more than

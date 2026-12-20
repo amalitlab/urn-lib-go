@@ -1,7 +1,7 @@
 package urn
 
 // Federation reservation (urn-lib-go#16, the Go twin of urn-lib-js#27;
-// hadron-server#700, cor:urn:010:02).
+// amalit-server#700, cor:urn:010:02).
 //
 // `@` is reserved as the cross-server delimiter: `<urn>@<instance>` names an
 // entity on an off-federation server. Resolving that form is later work, so for

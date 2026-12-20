@@ -1,17 +1,17 @@
 # urn-lib-go
 
-Hadron URN compose / parse / normalize for Go.
+Amalit URN compose / parse / normalize for Go.
 
 Paired with [`urn-lib-js`](https://github.com/amalitlab/urn-lib-js). Both
 implementations run the **same conformance corpus** (`fixtures/corpus.json`) —
 the corpus is the contract, so the two languages cannot drift. This exists to
 replace the copy-pasted URN parsers that had already drifted across
-hadron-server / portal / docs / cli (hadron-server#239, #693).
+amalit-server / portal / docs / cli (amalit-server#239, #693).
 
 ## Status
 
 **Increment 1 — v1-parity core.** Ports the pure, self-contained slice of
-`hadron-server/src/lib/urn.ts` verbatim, behind the shared corpus:
+`amalit-server/src/lib/urn.ts` verbatim, behind the shared corpus:
 
 - **scheme** — `HasSchemePrefix`, `NormalizeScheme`, `CanonicalScheme`, `LegacyScheme`
 - **registry** — the locked type registry (`CoreTypes`, `RoleMarkers`, reserved slugs, …)
@@ -24,7 +24,7 @@ hadron-server / portal / docs / cli (hadron-server#239, #693).
 
 Not yet ported (later increments, gated by the same corpus): the **qualification**
 family (`AssertFullyQualifiedUrn`, `SplitNodeUrn`) and the install/migration
-helpers, then the **grammar-v2 flat forms** (hadron-server#694).
+helpers, then the **grammar-v2 flat forms** (amalit-server#694).
 
 ## Usage
 
@@ -94,7 +94,7 @@ Org-scoped grants and PrincipalGrant rows are outside this shape.
 
 `hrn:appkey:<root>:<app-slug>:<key-id>` addresses one credential of an App
 (cor:urn:010:01, App key row; Decided, Holger 2026-11-26, answer A on
-hadron-server#4528). It has exactly two segments after the root, like
+amalit-server#4528). It has exactly two segments after the root, like
 `hrn:grant`. Use `ComposeAppKeyUrnV2` with the key's id; it parses through
 `ParseUrnV2`, renders its own `appkey` display badge, normalizes a legacy
 `urn:` prefix to `hrn:` and refuses a `#data` fragment. The key id follows the
@@ -114,10 +114,10 @@ registry does not include `appkey`, so it returns `unknown-type`.
 root decides the arity. `org` takes exactly two segments (`hrn:aiconf:acme.com:org:default`),
 `app` and `agent` exactly three (`hrn:aiconf:acme.com:app:mealplan:default`); any
 other kind word is refused as `invalid-segment-shape`, including `server`, because a
-HadronServer owner has no URN form. Under the reserved roots `server` and `platform`
+AmalitServer owner has no URN form. Under the reserved roots `server` and `platform`
 the type takes exactly one part, the name (`hrn:aiconf:server:default`). Build one
 with `ComposeUrnV2("aiconf", root, ...)`; a name ending in `-` or `_` is refused as an
-invalid atom. Whether the kind matches the config's real owner is resolution, in hadron-server.
+invalid atom. Whether the kind matches the config's real owner is resolution, in amalit-server.
 
 ## Secrets (grammar v2)
 

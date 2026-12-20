@@ -3,8 +3,8 @@
     "corpusVersion": 32,
     "grammar": "v1-parity",
     "note": [
-      "Language-agnostic conformance corpus. Every urn-lib implementation (js, go, ...) MUST run these. Each case: {fn, in:[args], out?:value, throws?:reasonCode}. `out` present = expected return; `throws` present = expected UrnParseError.reason; neither = void call that must not throw. `throwsAny: true` = the call must throw, with the reason deliberately UNPINNED (any error satisfies it; use `throws` when the reason matters). `offendingSegment` = with `throws`, the parse error exposes the offending part of the input, and it equals the value. `throwsQualified: true` = the call must throw the qualification error (not a parse error). `parseCause` = with `throwsQualified`: the qualification error exposes the underlying parse error, and that error's reason code equals the value; when a `throwsQualified` case states no `parseCause`, the qualification error carries no underlying parse error. `onMain` = documentation only, on cases added from v27 on: \"green\" if the case passed on main when it was added, \"red\" if it did not; the expectation itself is the contract. This is the CONTRACT; ported from hadron-server src/lib/urn.ts. Grammar-v2 cases (flat forms, apprun, #data) are present from v4/v5 onward (see below).",
-      "v2 adds the hadron-server parser golden-set (parser-golden-set.json) — the authoritative parseUrn suite incl. spec-047 @handle, D11 cats, role markers, R2 installs.",
+      "Language-agnostic conformance corpus. Every urn-lib implementation (js, go, ...) MUST run these. Each case: {fn, in:[args], out?:value, throws?:reasonCode}. `out` present = expected return; `throws` present = expected UrnParseError.reason; neither = void call that must not throw. `throwsAny: true` = the call must throw, with the reason deliberately UNPINNED (any error satisfies it; use `throws` when the reason matters). `offendingSegment` = with `throws`, the parse error exposes the offending part of the input, and it equals the value. `throwsQualified: true` = the call must throw the qualification error (not a parse error). `parseCause` = with `throwsQualified`: the qualification error exposes the underlying parse error, and that error's reason code equals the value; when a `throwsQualified` case states no `parseCause`, the qualification error carries no underlying parse error. `onMain` = documentation only, on cases added from v27 on: \"green\" if the case passed on main when it was added, \"red\" if it did not; the expectation itself is the contract. This is the CONTRACT; ported from amalit-server src/lib/urn.ts. Grammar-v2 cases (flat forms, apprun, #data) are present from v4/v5 onward (see below).",
+      "v2 adds the amalit-server parser golden-set (parser-golden-set.json) — the authoritative parseUrn suite incl. spec-047 @handle, D11 cats, role markers, R2 installs.",
       "v3 adds the secret URN type (#684/#679): owner-scoped shape, user:handle->@handle root rewrite, app:/memory: marker validation.",
       "v4 adds the display-chip parser (#1): parseDisplayUrn splits a displayable URN into {type, bareValue, fullUrn}, accepts legacy urn: input, emits canonical hrn:, preserves the full post-kind bareValue, supports a type hint, and falls back to unknown for unregistered display kinds.",
       "v4 adds grammar-v2 flat forms (#694): parseUrnV2/composeUrnV2/isFlatV2 — hrn:<type>:<root>[:<seg>...], single colon, no sigil, additive to v1.",
@@ -15,8 +15,8 @@
       "v9 adds the #697 parseUrn/parseDisplayUrn flat-v2 delegation: a v1-rejected input that is a valid flat grammar-v2 URN of a type with a v1 equivalent (mem->memory, node, edge, org, user, agent, app, asset, secret) is delegated to parseUrnV2 and mapped into the ParsedUrn/ParsedDisplayUrn shape (.type is the mapped v1 word for consumer dispatch; parserCanonical/fullUrn keep the actual v2 type word so the canonical string round-trips); v2 needs no D11 resolver canonicalization. v2-ONLY types (apprun, noderev, ...) keep their v1 unknown-type error. parseDisplayUrn renders hrn:mem:<root>:<slug> under the memory badge.",
       "v10 adds #710 parseFor grammar-v2 coverage: a NORMALIZED row (urnNormalizedAt set) whose stored urn is flat v2 (mem/node, single colon, incl. a legacy urn: scheme) parses via the v2-delegating parseUrn and is returned unchanged with isLegacy:false (no throw) — the emission flip repurposes urnNormalizedAt to mark rows normalized onto flat v2; an unnormalized flat-v2 row is still isLegacy:true, and a normalized-but-malformed v2 row (`::` under a v2 type word) still throws.",
       "v10 also adds #715: the grammar exports MAX_ATOM_LEN (the 64-char atom cap, single source of truth for lib internals + server minters) and isValidSlug (boolean form of validateUserSlug) — the isValidSlug cases (incl. a 64-char pass / 65-char fail) also pin MAX_ATOM_LEN's value cross-language.",
-      "v11 adds the `worker` URN type (hadron-server#991): hrn:worker:<root>:<app>:<worker-slug>, a FIXED-2-segment container-scoped shape sharing apprun's arity. The leaf atom is the Worker's stored, DERIVED slug column - never its display name, which carries no charset constraint and may collide after slugification (cor:agt:020:02). Cases pin the arity both ways (under- and over-length segment lists), the composeWorkerUrnV2 helper, isFlatV2 round-trip, the v1 parseUrn unknown-type rejection every v2-ONLY type keeps, and the refusal of a #data fragment on a worker (only node/apprun parent a fragment). parseDisplayUrn renders the worker badge.",
-      "v12 fixes hadron-server#994: parseUrn's flat-v2 delegation DECLINES a fragmented input rather than mapping it. ParsedUrn carries no fragment field, so hrn:node:<root>:<mem>:<loc>#data was returned as type node with pathSegments describing only the PARENT, the #data surviving nowhere but inside parserCanonical - so a consumer dispatching on the structured fields acted on the parent node instead of its data resource (under v1, `data` was its own type word and dispatched distinctly). Declining returns it to the v1 parser's error (invalid-charset: `#` is outside the v1 charset), which is what it did before the v9 delegation landed. Unfragmented v2 inputs are unaffected, and parseDisplayUrn is unaffected (it does not use this path, and its fullUrn preserving the fragment is correct for a chip).",
+      "v11 adds the `worker` URN type (amalit-server#991): hrn:worker:<root>:<app>:<worker-slug>, a FIXED-2-segment container-scoped shape sharing apprun's arity. The leaf atom is the Worker's stored, DERIVED slug column - never its display name, which carries no charset constraint and may collide after slugification (cor:agt:020:02). Cases pin the arity both ways (under- and over-length segment lists), the composeWorkerUrnV2 helper, isFlatV2 round-trip, the v1 parseUrn unknown-type rejection every v2-ONLY type keeps, and the refusal of a #data fragment on a worker (only node/apprun parent a fragment). parseDisplayUrn renders the worker badge.",
+      "v12 fixes amalit-server#994: parseUrn's flat-v2 delegation DECLINES a fragmented input rather than mapping it. ParsedUrn carries no fragment field, so hrn:node:<root>:<mem>:<loc>#data was returned as type node with pathSegments describing only the PARENT, the #data surviving nowhere but inside parserCanonical - so a consumer dispatching on the structured fields acted on the parent node instead of its data resource (under v1, `data` was its own type word and dispatched distinctly). Declining returns it to the v1 parser's error (invalid-charset: `#` is outside the v1 charset), which is what it did before the v9 delegation landed. Unfragmented v2 inputs are unaffected, and parseDisplayUrn is unaffected (it does not use this path, and its fullUrn preserving the fragment is correct for a chip).",
       "v13 supersedes that decline (urn-lib-js#8): a fragmented flat-v2 input now maps its FRAGMENT onto the fragment's v1 TYPE word, so hrn:node:<root>:<mem>:<loc>#data parses as type `data` over the parent's path - which is exactly the v1 hrn:data:<root>::<mem>::<loc> reading of the same resource (v2 demoted the NODE_PARTS type words `data`/`condition` to #fragments in #696; the demotion changed the spelling, not the meaning). This fixes #994's misdispatch properly rather than only loudly: a consumer switching on .type lands in the `case data` arm it has always had for the v1 spelling instead of the parent's `case node` arm, ParsedUrn gains no field, and parserCanonical carries the fragment again so the canonical string round-trips (isParserCanonical/toParserCanonical/parseFor on a #data URN all work). A fragment on a v2-ONLY parent (apprun, worker) keeps its v1 unknown-type error, a non-fragment-parent type (mem, edge) and an unregistered fragment word are still declined to the v1 error.",
       "v14 adds the #12/#13 decomposers: splitNodeUrn now strips a trailing #<fragment> and reports it as a separate `fragment` field instead of folding it into the loc (it previously returned loc `cor:urn#data`, which no memory contains - the v1 spelling hrn:data:<root>::<mem>::<loc> of the SAME resource yields a clean loc, so one resource decomposed two ways), and splitEdgeUrn is added with the identical shape (node and edge share <root>::<mem>::<loc...>; an edge loc is an OPAQUE terminal and is never re-split into source:target). Both normalize across grammars - a v1 `::` hierarchy and a flat v2 single-colon URN yield the same loc - which is why these are the supported way to get a loc, rather than indexing ParsedUrn.pathSegments, whose shape follows the input grammar (v1 `::`-split segments may carry an internal `:`; v2 atoms are each their own element). That divergence affects every type whose v1 form permits an internal `:` in a segment: memory (valued role markers like app-user:<id>), node, and edge; org/user/agent/app/secret/asset are identical under both grammars. A generic splitUrn covering memory is NOT possible yet - v2 leaves `mem` arity unconstrained, so hrn:mem:<root>:<a>:<b>:<c> cannot be split into containers vs leaf until the v2 spec pins it (#698).",
       "v15 fixes two defects found in review of the v14 decomposers. (1) The v1 memory/loc boundary: a v1 memory may be MULTI-SEGMENT (hrn:node:<org>::<app>::<agent>::<role>::<loc>), and the parser treats only the TERMINAL `::` segment as the unbounded opaque loc - splitNodeUrn had always sliced a fixed two segments as the memory, silently moving the rest of a multi-segment memory path into the loc, and v14 propagated that to splitEdgeUrn. v1 now takes everything before the terminal segment as the memory; flat v2 keeps root+1 atom (v2 pins the memory at exactly one atom after the root), so the two grammars need different rules and still agree on the common 3-part case. (2) Fragment legality: the decomposers stripped any text after the first `#` without checking it, so splitNodeUrn(...#bogus) and splitEdgeUrn(...#data) both succeeded and returned a clean parent loc - more permissive than parseUrn for the same input, despite these being self-validating by contract. The fragment word is now checked against V2_FRAGMENTS and the parent type against FRAGMENT_PARENT_TYPES (node/apprun only) before stripping, so an unregistered word or a fragment on an edge throws UrnNotQualifiedError. Both constants are now exported. The result type is renamed NodeUrnParts -> NodeLikeUrnParts (Go: NodeURNParts -> NodeLikeURNParts) since it is the result of both decomposers.",
@@ -30,16 +30,16 @@
       "v22 adds the appevent URN type (urn-lib-js#31, cor:urn:010:01 App event row): hrn:appevent:<root>:<app-slug>:<event-id>, the fixed two-segment container-scoped arity of apprun/worker/ticker/agenttask, event id one atom of at most 64 characters (65 refused as slug-too-long), #data refused, legacy urn: normalized to hrn:, typed composer composeAppEventUrnV2, display badge. appevent is greenfield v2-only (Decided): the v1 parseUrn rejects it as unknown-type, pinned here. Every earlier case is unchanged.",
       "v23 adds the grant URN type (urn-lib-js#28, cor:urn:010:01 Grant row, ruling 0255 item 9): hrn:grant:<root>:<app-slug>:<grant-id>, the fixed two-segment container-scoped arity of apprun/worker/ticker/agenttask/appevent, the leaf being the grant's id as one ordinary atom of at most 64 characters (65 refused as slug-too-long; no UUID-only rule), #data refused, legacy urn: normalized to hrn:, the v1 double-colon spelling refused as malformed-grammar, typed composer composeGrantUrnV2, display badge. The parseUrn unknown-type cases for grant pin CURRENT behavior only: grant is greenfield v2-only but that line is still Proposed in cor:urn:010:01, so it is not a ruled rejection. No org-scoped or other arity is defined. Every earlier case is unchanged.",
       "v24 adds the App secret URN arm (urn-lib-js#40 / urn-lib-go#25, cor:urn:010:01 r81): hrn:secret:<root>:app:<app-slug>:<name>, the root plus exactly three parts with the literal lowercase `app` marker (APP, memory, org, agent, user and mem name no shape); arity decides, so hrn:secret:<root>:app stays the flat secret named `app`, and two-part, four-part and any other three-part spellings are invalid-segment-shape. The slug and the name are plain atoms (charset and 64-character cap at both positions; no reserved-word rule, no server secret-name pattern); the App shape never sits under a reserved root (server, platform, case-insensitive), while the flat shape under one is unchanged. The typed decomposition parseSecretUrnV2 returns {scheme, type, ownerKind:'root', root, name} or {scheme, type, ownerKind:'app', root, appSlug, name}, and composeAppSecretUrnV2 round-trips with it. The v1 `::` secret arm is now the flat shape only: the #679 spelling <root>::<app|memory>:<slug>::<name> is REFUSED through parseUrn as invalid-segment-shape (offendingSegment = the middle segment), never normalized into the App shape; the v1 spellings of the flat shape (urn: prefix, <root>::<name>, the user:<handle> root) stay accepted. Cases #169-#172 flipped from accepts to refusals and the parseUrnV2 case for hrn:secret:acme.com:app:internal-ops:stripe-key from a refusal to an accept; every other earlier case is unchanged.",
-      "v25 applies ruling 0278 (the agent-task URN is emitted entirely lower case, handle leaf included) to the typed composer: composeAgentTaskUrnV2 lower-cases the handle leaf before composition (AT3.405 -> at3.405; an already-lower-case handle composes unchanged), while the generic composeUrnV2 passes atoms verbatim as before — the ruling's emission rule lives in the typed composer, which is what servers mint with. The leaf is the task's HANDLE AT<n>(.<n>)* (ruling 0065), not its id. Parse stays case-insensitive and keeps leaf atoms verbatim in segments: hrn:agenttask:...:AT3.405 parses, its segments carry AT3.405 as given — the canonical lower-case string comes from the composer, not the parser. A 64-character handle passes and 65 is refused as slug-too-long (the shared atom cap, unchanged). No earlier case's out changes: every earlier agenttask case composes an already-lower-case leaf. The lower-casing is ASCII-only (A-Z): a non-ASCII character is left as typed and refused by the atom charset, so U+212A (KELVIN SIGN) and U+0130 (LATIN CAPITAL LETTER I WITH DOT ABOVE) handles stay invalid-charset exactly as before the ruling — pinned by two cases. A Unicode fold must NOT be used here: Go's strings.ToLower folds both to plain ASCII (composing URNs the charset rule refuses), while urn-lib-js toLowerCase maps U+0130 to i + U+0307 (still refused), so the two libraries would emit different answers for the same input; every implementation folds A-Z only. (urn-lib-go#28 / urn-lib-js#43, hadron-server#3878.)",
-      "v26 renames the action URN type to eventcode (urn-lib-js#45 / urn-lib-go#31, companion to hadron-server#3669, rulings 0240 point 12 and 0251): hrn:eventcode:<root>:<agent-slug>:<code> keeps the fixed two-segment arity, typed composer composeEventCodeUrnV2 (composeActionUrnV2 is removed), display badge, legacy urn: normalization; the v19 action cases are renamed, not dropped. action is no longer a registered v2 or display type: an hrn:action:... or urn:action:... string is refused exactly as any unregistered type word (parseUrnV2 and composeUrnV2 unknown-type, v1 parseUrn unknown-type, isFlatV2 false, parseDisplayUrn the unknown chip), and is never accepted or normalized as a legacy spelling of eventcode. The word stays reserved in cor:urn:010:01 for grants, with no shape yet. Two further pins: v1 parseUrn refuses urn:action:... as unknown-type, and isFlatV2 is false for an under-arity hrn:eventcode string.",
-      "v27 adds the appkey URN type (urn-lib-js#48 / urn-lib-go#33, cor:urn:010:01 App key row, Decided Holger 2026-11-26 answer A on hadron-server#4528): hrn:appkey:<root>:<app-slug>:<key-id>, the fixed two-segment container-scoped arity of apprun/worker/ticker/agenttask/appevent/grant, the leaf being the App key's ID as one ordinary atom of at most 64 characters (never its label, preview or hash; no cuid-only rule - the server mints more than one id shape), #data refused, legacy urn: normalized to hrn:, typed composer composeAppKeyUrnV2, display badge. appkey is v2-only and its word was ALREADY in the v2 type list on main, so these cases split by what main does: a valid parse, the legacy-scheme normalization and the #data refusal are GREEN on main; the arity refusals (parse and compose), the typed composer, the appkey display badge and the isFlatV2 over-arity pin were red on main when v27 added them (that change's delta). The v1 parseUrn unknown-type pins state CURRENT behaviour. Every earlier case is unchanged byte for byte.",
-      "v28 adds the federation refusal (urn-lib-js#27, hadron-server#700, cor:urn:010:02): a complete, otherwise valid URN followed by `@<instance>` (`<urn>@<instance>`; the instance a dotted DNS hostname: TWO or more dot-separated labels of ASCII letters, digits and inner hyphens, 1-63 characters each, so an `@` inside a final atom such as v24's `ke@y` keeps its charset refusal) is refused with the new reason `federation-not-supported` and offendingSegment `@<instance>`; it is never parsed and the suffix is never stripped. The URN is the text before the LAST `@`, judged by the same function: parseUrn takes any v1 or flat-v2 URN (a legacy `@<handle>` or `user:<handle>` owner and a `#data` fragment included); parseUrnV2 and its typed parsers take flat v2 only, so a v1 URN with a suffix keeps its v2 refusal. Only an input refused today can change: one whose text before the last `@` is not a URN, or whose suffix is not a hostname (`hrn:mem:a@b:slug`, an empty, single-label, hyphen-led or underscore instance, a second `@`, a fragment after the instance, an `@` inside an atom), keeps today's reason, and the legacy `@holger` / `user:holger` owner inputs parse exactly as before. The boundary gate assertFullyQualifiedUrn (and so splitNodeUrn / splitEdgeUrn, which call it) refuses the same inputs: it throws UrnNotQualifiedError whose parseCause is the federation-not-supported UrnParseError, so a gate never passes a federated URN as local and a decomposer never reports `loc@other.example` as a loc; a bare (unprefixed) input is judged as the expected type. A case's `parseCause` (with throwsQualified) pins that cause's reason. Only parseUrn's own federation verdict counts there, so every other input keeps its qualification answer (a single-label or trailing-dot suffix still passes the shape gate). parseDisplayUrn is a non-validating chip renderer: it renders a federated input as given, suffix intact (never stripped), pinned. The instance grammar's edges are pinned: an uppercase instance and a nested dotted one are refused as federation, a 63-character label is, a 64-character one keeps slug-too-long, a trailing dot keeps invalid-charset. A v2-only type through parseUrn keeps unknown-type (its text before the `@` is not a v1 URN either), while parseUrnV2 refuses it as federation. When the text before the `@` is itself refused, the INPUT's own refusal stands (its reason and offendingSegment), never the core's: two cases pin that. urn-lib-go conforms through urn-lib-go#16. Each new case carries onMain as in v27.",
+      "v25 applies ruling 0278 (the agent-task URN is emitted entirely lower case, handle leaf included) to the typed composer: composeAgentTaskUrnV2 lower-cases the handle leaf before composition (AT3.405 -> at3.405; an already-lower-case handle composes unchanged), while the generic composeUrnV2 passes atoms verbatim as before — the ruling's emission rule lives in the typed composer, which is what servers mint with. The leaf is the task's HANDLE AT<n>(.<n>)* (ruling 0065), not its id. Parse stays case-insensitive and keeps leaf atoms verbatim in segments: hrn:agenttask:...:AT3.405 parses, its segments carry AT3.405 as given — the canonical lower-case string comes from the composer, not the parser. A 64-character handle passes and 65 is refused as slug-too-long (the shared atom cap, unchanged). No earlier case's out changes: every earlier agenttask case composes an already-lower-case leaf. The lower-casing is ASCII-only (A-Z): a non-ASCII character is left as typed and refused by the atom charset, so U+212A (KELVIN SIGN) and U+0130 (LATIN CAPITAL LETTER I WITH DOT ABOVE) handles stay invalid-charset exactly as before the ruling — pinned by two cases. A Unicode fold must NOT be used here: Go's strings.ToLower folds both to plain ASCII (composing URNs the charset rule refuses), while urn-lib-js toLowerCase maps U+0130 to i + U+0307 (still refused), so the two libraries would emit different answers for the same input; every implementation folds A-Z only. (urn-lib-go#28 / urn-lib-js#43, amalit-server#3878.)",
+      "v26 renames the action URN type to eventcode (urn-lib-js#45 / urn-lib-go#31, companion to amalit-server#3669, rulings 0240 point 12 and 0251): hrn:eventcode:<root>:<agent-slug>:<code> keeps the fixed two-segment arity, typed composer composeEventCodeUrnV2 (composeActionUrnV2 is removed), display badge, legacy urn: normalization; the v19 action cases are renamed, not dropped. action is no longer a registered v2 or display type: an hrn:action:... or urn:action:... string is refused exactly as any unregistered type word (parseUrnV2 and composeUrnV2 unknown-type, v1 parseUrn unknown-type, isFlatV2 false, parseDisplayUrn the unknown chip), and is never accepted or normalized as a legacy spelling of eventcode. The word stays reserved in cor:urn:010:01 for grants, with no shape yet. Two further pins: v1 parseUrn refuses urn:action:... as unknown-type, and isFlatV2 is false for an under-arity hrn:eventcode string.",
+      "v27 adds the appkey URN type (urn-lib-js#48 / urn-lib-go#33, cor:urn:010:01 App key row, Decided Holger 2026-11-26 answer A on amalit-server#4528): hrn:appkey:<root>:<app-slug>:<key-id>, the fixed two-segment container-scoped arity of apprun/worker/ticker/agenttask/appevent/grant, the leaf being the App key's ID as one ordinary atom of at most 64 characters (never its label, preview or hash; no cuid-only rule - the server mints more than one id shape), #data refused, legacy urn: normalized to hrn:, typed composer composeAppKeyUrnV2, display badge. appkey is v2-only and its word was ALREADY in the v2 type list on main, so these cases split by what main does: a valid parse, the legacy-scheme normalization and the #data refusal are GREEN on main; the arity refusals (parse and compose), the typed composer, the appkey display badge and the isFlatV2 over-arity pin were red on main when v27 added them (that change's delta). The v1 parseUrn unknown-type pins state CURRENT behaviour. Every earlier case is unchanged byte for byte.",
+      "v28 adds the federation refusal (urn-lib-js#27, amalit-server#700, cor:urn:010:02): a complete, otherwise valid URN followed by `@<instance>` (`<urn>@<instance>`; the instance a dotted DNS hostname: TWO or more dot-separated labels of ASCII letters, digits and inner hyphens, 1-63 characters each, so an `@` inside a final atom such as v24's `ke@y` keeps its charset refusal) is refused with the new reason `federation-not-supported` and offendingSegment `@<instance>`; it is never parsed and the suffix is never stripped. The URN is the text before the LAST `@`, judged by the same function: parseUrn takes any v1 or flat-v2 URN (a legacy `@<handle>` or `user:<handle>` owner and a `#data` fragment included); parseUrnV2 and its typed parsers take flat v2 only, so a v1 URN with a suffix keeps its v2 refusal. Only an input refused today can change: one whose text before the last `@` is not a URN, or whose suffix is not a hostname (`hrn:mem:a@b:slug`, an empty, single-label, hyphen-led or underscore instance, a second `@`, a fragment after the instance, an `@` inside an atom), keeps today's reason, and the legacy `@holger` / `user:holger` owner inputs parse exactly as before. The boundary gate assertFullyQualifiedUrn (and so splitNodeUrn / splitEdgeUrn, which call it) refuses the same inputs: it throws UrnNotQualifiedError whose parseCause is the federation-not-supported UrnParseError, so a gate never passes a federated URN as local and a decomposer never reports `loc@other.example` as a loc; a bare (unprefixed) input is judged as the expected type. A case's `parseCause` (with throwsQualified) pins that cause's reason. Only parseUrn's own federation verdict counts there, so every other input keeps its qualification answer (a single-label or trailing-dot suffix still passes the shape gate). parseDisplayUrn is a non-validating chip renderer: it renders a federated input as given, suffix intact (never stripped), pinned. The instance grammar's edges are pinned: an uppercase instance and a nested dotted one are refused as federation, a 63-character label is, a 64-character one keeps slug-too-long, a trailing dot keeps invalid-charset. A v2-only type through parseUrn keeps unknown-type (its text before the `@` is not a v1 URN either), while parseUrnV2 refuses it as federation. When the text before the `@` is itself refused, the INPUT's own refusal stands (its reason and offendingSegment), never the core's: two cases pin that. urn-lib-go conforms through urn-lib-go#16. Each new case carries onMain as in v27.",
       "v29 adds follow-up pins and one new reason. `action` is not a registered type yet (the grant-Action shape is decided as a word but not built), so its two refusals pin today's behaviour and will change when that shape lands. Also: under-arity isFlatV2 pins for worker, ticker, agenttask, appevent, grant and appkey; App-key and Grant composer cases (case preserved, no id format); five parseUrnV2 fragment refusals (urn-lib-js#16). parseSecretUrnV2 refuses a well-formed URN of another type with the new reason `wrong-type`. The v1 secret arm reports one offendingSegment, the second path segment, for every over-long input, by convention: it is not necessarily the surplus one. A bare flat memory input with `@<instance>` now carries parseCause at the boundary gate. Cleanup: exact duplicate cases are removed, throwsAny secret cases already covered by a pinned case are removed, and the remaining secret ones pin their reason.",
       "v30 closes a hole in the v28 boundary gate (urn-lib-js#60 / urn-lib-go#41, cor:urn:010:01, cor:urn:010:02): the gate asked only parseUrn about the text before the last `@`, so a reference parseUrn refuses but the gate's own shape check accepts (a two-atom hrn:memory or @<handle> hrn:mem form, a bare @<handle> or user:<handle>:: owner form) passed as local with the suffix inside its last segment. The gate now ALSO refuses with federation-not-supported when it would itself accept the text before the last `@` for the expected type and the suffix is a dotted hostname; splitNodeUrn and splitEdgeUrn inherit this. parseUrn and parseUrnV2 do not change, a suffix that is not a hostname keeps its answer, and the acme.com::specs@other.example row pins the v1 memory form that was already refused. This supersedes the v28 sentence that only parseUrn's federation verdict counts at the gate. With stacked suffixes the rule applies to the last split, so an even number of trailing hostname suffixes is still accepted as before. Each new case carries onMain as in v27.",
       "v31 refuses stacked suffixes at the boundary gate (cor:urn:010:01 allows one `@<instance>`): assertFullyQualifiedUrn, and so splitNodeUrn and splitEdgeUrn, refuses an input whose text before the last hostname suffix itself ends in a hostname suffix, for any number of suffixes, and with NO parseCause (it is not the federation refusal). The `@<handle>` owner sigil in root position is not a suffix. parseUrn and parseUrnV2 keep the input's original refusal. This supersedes the v30 sentence that an even number of trailing hostname suffixes is accepted. Each new case carries onMain as in v27.",
       "v32 (urn-lib-js#66): the validateUrnType refusal names a type by the prefix a caller writes, on the expected and the received side: a memory is hrn:mem: (the parsed type stays `memory`; hrn:mem: and hrn:memory: inputs report the same), a loc is loc: (no hrn:loc: URN exists). Two earlier cases change their out to match; the new cases pin a received memory in both input spellings (the v1 one with its :: form) and an expected loc. Each new case carries onMain."
     ],
-    "source": "hadron-server/src/lib/urn.ts"
+    "source": "amalit-server/src/lib/urn.ts"
   },
   "cases": [
     {
@@ -101,9 +101,9 @@
     {
       "fn": "normalizeUrnForLookup",
       "in": [
-        "hadronmemory.com::specs::cor:urn"
+        "us.amalit.ai::specs::cor:urn"
       ],
-      "out": "hadronmemory.com:specs:cor:urn"
+      "out": "us.amalit.ai:specs:cor:urn"
     },
     {
       "fn": "normalizeUrnForLookup",
@@ -793,16 +793,16 @@
     {
       "fn": "parseUrn",
       "in": [
-        "hrn:agent:hadronmemory.com::coding-agent"
+        "hrn:agent:us.amalit.ai::coding-agent"
       ],
       "out": {
         "type": "agent",
         "pathSegments": [
-          "hadronmemory.com",
+          "us.amalit.ai",
           "coding-agent"
         ],
-        "parserCanonical": "hrn:agent:hadronmemory.com::coding-agent",
-        "inputForm": "hrn:agent:hadronmemory.com::coding-agent",
+        "parserCanonical": "hrn:agent:us.amalit.ai::coding-agent",
+        "inputForm": "hrn:agent:us.amalit.ai::coding-agent",
         "parserRewrites": [],
         "needsResolverCanonicalization": false
       }
@@ -810,17 +810,17 @@
     {
       "fn": "parseUrn",
       "in": [
-        "hrn:memory:hadronmemory.com::coding-agent::system"
+        "hrn:memory:us.amalit.ai::coding-agent::system"
       ],
       "out": {
         "type": "memory",
         "pathSegments": [
-          "hadronmemory.com",
+          "us.amalit.ai",
           "coding-agent",
           "system"
         ],
-        "parserCanonical": "hrn:memory:hadronmemory.com::coding-agent::system",
-        "inputForm": "hrn:memory:hadronmemory.com::coding-agent::system",
+        "parserCanonical": "hrn:memory:us.amalit.ai::coding-agent::system",
+        "inputForm": "hrn:memory:us.amalit.ai::coding-agent::system",
         "parserRewrites": [],
         "needsResolverCanonicalization": false
       }
@@ -852,17 +852,17 @@
     {
       "fn": "parseUrn",
       "in": [
-        "hrn:agent:micromentor.org::app:coding-app::agent:hadronmemory.com:coding-agent"
+        "hrn:agent:micromentor.org::app:coding-app::agent:us.amalit.ai:coding-agent"
       ],
       "out": {
         "type": "agent",
         "pathSegments": [
           "micromentor.org",
           "coding-app",
-          "hadronmemory.com:coding-agent"
+          "us.amalit.ai:coding-agent"
         ],
-        "parserCanonical": "hrn:agent:micromentor.org::coding-app::hadronmemory.com:coding-agent",
-        "inputForm": "hrn:agent:micromentor.org::app:coding-app::agent:hadronmemory.com:coding-agent",
+        "parserCanonical": "hrn:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent",
+        "inputForm": "hrn:agent:micromentor.org::app:coding-app::agent:us.amalit.ai:coding-agent",
         "parserRewrites": [
           "type-marker-optionality"
         ],
@@ -1088,17 +1088,17 @@
     {
       "fn": "parseUrn",
       "in": [
-        "hrn:agent:micromentor.org::coding-app::hadronmemory.com:coding-agent"
+        "hrn:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent"
       ],
       "out": {
         "type": "agent",
         "pathSegments": [
           "micromentor.org",
           "coding-app",
-          "hadronmemory.com:coding-agent"
+          "us.amalit.ai:coding-agent"
         ],
-        "parserCanonical": "hrn:agent:micromentor.org::coding-app::hadronmemory.com:coding-agent",
-        "inputForm": "hrn:agent:micromentor.org::coding-app::hadronmemory.com:coding-agent",
+        "parserCanonical": "hrn:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent",
+        "inputForm": "hrn:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent",
         "parserRewrites": [],
         "needsResolverCanonicalization": false
       }
@@ -1124,17 +1124,17 @@
     {
       "fn": "parseUrn",
       "in": [
-        "hrn:memory:hadronmemory.com::hadronmemory.com:coding-agent::system"
+        "hrn:memory:us.amalit.ai::us.amalit.ai:coding-agent::system"
       ],
       "out": {
         "type": "memory",
         "pathSegments": [
-          "hadronmemory.com",
+          "us.amalit.ai",
           "coding-agent",
           "system"
         ],
-        "parserCanonical": "hrn:memory:hadronmemory.com::coding-agent::system",
-        "inputForm": "hrn:memory:hadronmemory.com::hadronmemory.com:coding-agent::system",
+        "parserCanonical": "hrn:memory:us.amalit.ai::coding-agent::system",
+        "inputForm": "hrn:memory:us.amalit.ai::us.amalit.ai:coding-agent::system",
         "parserRewrites": [
           "source-install-memory"
         ],
@@ -1202,18 +1202,18 @@
     {
       "fn": "parseUrn",
       "in": [
-        "hrn:memory:micromentor.org::app:coding-app::agent:hadronmemory.com:coding-agent::memory:app-mem"
+        "hrn:memory:micromentor.org::app:coding-app::agent:us.amalit.ai:coding-agent::memory:app-mem"
       ],
       "out": {
         "type": "memory",
         "pathSegments": [
           "micromentor.org",
           "coding-app",
-          "hadronmemory.com:coding-agent",
+          "us.amalit.ai:coding-agent",
           "app-mem"
         ],
-        "parserCanonical": "hrn:memory:micromentor.org::coding-app::hadronmemory.com:coding-agent::app-mem",
-        "inputForm": "hrn:memory:micromentor.org::app:coding-app::agent:hadronmemory.com:coding-agent::memory:app-mem",
+        "parserCanonical": "hrn:memory:micromentor.org::coding-app::us.amalit.ai:coding-agent::app-mem",
+        "inputForm": "hrn:memory:micromentor.org::app:coding-app::agent:us.amalit.ai:coding-agent::memory:app-mem",
         "parserRewrites": [
           "type-marker-optionality"
         ],
@@ -1361,7 +1361,7 @@
     {
       "fn": "parseUrn",
       "in": [
-        "hrn:app:hadronmemory.com::@foo"
+        "hrn:app:us.amalit.ai::@foo"
       ],
       "throws": "invalid-charset",
       "offendingSegment": "@foo"
@@ -1377,7 +1377,7 @@
     {
       "fn": "parseUrn",
       "in": [
-        "hrn:node:hadronmemory.com::gmail-app::inbox-triage::system::@foo:bar"
+        "hrn:node:us.amalit.ai::gmail-app::inbox-triage::system::@foo:bar"
       ],
       "throws": "invalid-charset",
       "offendingSegment": "@foo"
@@ -1546,25 +1546,25 @@
       "fn": "composeInstalledAgentUrn",
       "in": [
         "hrn:app:micromentor.org::coding-app",
-        "hrn:agent:hadronmemory.com::coding-agent"
+        "hrn:agent:us.amalit.ai::coding-agent"
       ],
-      "out": "hrn:agent:micromentor.org::coding-app::hadronmemory.com:coding-agent"
+      "out": "hrn:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent"
     },
     {
       "fn": "composeInstalledAgentUrn",
       "in": [
         "urn:app:micromentor.org::coding-app",
-        "urn:agent:hadronmemory.com::coding-agent"
+        "urn:agent:us.amalit.ai::coding-agent"
       ],
-      "out": "hrn:agent:micromentor.org::coding-app::hadronmemory.com:coding-agent"
+      "out": "hrn:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent"
     },
     {
       "fn": "composeInstalledAgentUrn",
       "in": [
         "micromentor.org::coding-app",
-        "hadronmemory.com::coding-agent"
+        "us.amalit.ai::coding-agent"
       ],
-      "out": "hrn:agent:micromentor.org::coding-app::hadronmemory.com:coding-agent"
+      "out": "hrn:agent:micromentor.org::coding-app::us.amalit.ai:coding-agent"
     },
     {
       "fn": "composeInstalledAgentUrn",
@@ -1887,12 +1887,12 @@
     {
       "fn": "parseDisplayUrn",
       "in": [
-        "hrn:apprun:hadronmemory.com:chatbot:run_123"
+        "hrn:apprun:us.amalit.ai:chatbot:run_123"
       ],
       "out": {
         "type": "apprun",
-        "bareValue": "hadronmemory.com:chatbot:run_123",
-        "fullUrn": "hrn:apprun:hadronmemory.com:chatbot:run_123"
+        "bareValue": "us.amalit.ai:chatbot:run_123",
+        "fullUrn": "hrn:apprun:us.amalit.ai:chatbot:run_123"
       }
     },
     {
@@ -3316,32 +3316,32 @@
     {
       "fn": "composeAgentTaskUrnV2",
       "in": [
-        "hadronmemory.com",
-        "hadron-dev-team",
+        "us.amalit.ai",
+        "amalit-dev-team",
         "AT3.405"
       ],
-      "out": "hrn:agenttask:hadronmemory.com:hadron-dev-team:at3.405"
+      "out": "hrn:agenttask:us.amalit.ai:amalit-dev-team:at3.405"
     },
     {
       "fn": "composeAgentTaskUrnV2",
       "in": [
-        "hadronmemory.com",
-        "hadron-dev-team",
+        "us.amalit.ai",
+        "amalit-dev-team",
         "at3.405"
       ],
-      "out": "hrn:agenttask:hadronmemory.com:hadron-dev-team:at3.405"
+      "out": "hrn:agenttask:us.amalit.ai:amalit-dev-team:at3.405"
     },
     {
       "fn": "parseUrnV2",
       "in": [
-        "hrn:agenttask:hadronmemory.com:hadron-dev-team:AT3.405"
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:AT3.405"
       ],
       "out": {
         "scheme": "hrn",
         "type": "agenttask",
-        "root": "hadronmemory.com",
+        "root": "us.amalit.ai",
         "segments": [
-          "hadron-dev-team",
+          "amalit-dev-team",
           "AT3.405"
         ]
       }
@@ -3350,11 +3350,11 @@
       "fn": "composeUrnV2",
       "in": [
         "agenttask",
-        "hadronmemory.com",
-        "hadron-dev-team",
+        "us.amalit.ai",
+        "amalit-dev-team",
         "AT3.405"
       ],
-      "out": "hrn:agenttask:hadronmemory.com:hadron-dev-team:AT3.405"
+      "out": "hrn:agenttask:us.amalit.ai:amalit-dev-team:AT3.405"
     },
     {
       "fn": "composeAgentTaskUrnV2",
@@ -3548,33 +3548,33 @@
     {
       "fn": "composeAgentTaskUrnV2",
       "in": [
-        "hadronmemory.com",
-        "hadron-dev-team",
+        "us.amalit.ai",
+        "amalit-dev-team",
         "01a128ff8a4d760c8c0ec60b4759e080"
       ],
-      "out": "hrn:agenttask:hadronmemory.com:hadron-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
+      "out": "hrn:agenttask:us.amalit.ai:amalit-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
     },
     {
       "fn": "composeUrnV2",
       "in": [
         "agenttask",
-        "hadronmemory.com",
-        "hadron-dev-team",
+        "us.amalit.ai",
+        "amalit-dev-team",
         "01a128ff8a4d760c8c0ec60b4759e080"
       ],
-      "out": "hrn:agenttask:hadronmemory.com:hadron-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
+      "out": "hrn:agenttask:us.amalit.ai:amalit-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
     },
     {
       "fn": "parseUrnV2",
       "in": [
-        "hrn:agenttask:hadronmemory.com:hadron-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
       ],
       "out": {
         "scheme": "hrn",
         "type": "agenttask",
-        "root": "hadronmemory.com",
+        "root": "us.amalit.ai",
         "segments": [
-          "hadron-dev-team",
+          "amalit-dev-team",
           "01a128ff8a4d760c8c0ec60b4759e080"
         ]
       }
@@ -3582,40 +3582,40 @@
     {
       "fn": "isFlatV2",
       "in": [
-        "hrn:agenttask:hadronmemory.com:hadron-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:01a128ff8a4d760c8c0ec60b4759e080"
       ],
       "out": true
     },
     {
       "fn": "composeAgentTaskUrnV2",
       "in": [
-        "hadronmemory.com",
-        "hadron-dev-team",
+        "us.amalit.ai",
+        "amalit-dev-team",
         "cm2v8p9qx0000abc123def456"
       ],
-      "out": "hrn:agenttask:hadronmemory.com:hadron-dev-team:cm2v8p9qx0000abc123def456"
+      "out": "hrn:agenttask:us.amalit.ai:amalit-dev-team:cm2v8p9qx0000abc123def456"
     },
     {
       "fn": "composeUrnV2",
       "in": [
         "agenttask",
-        "hadronmemory.com",
-        "hadron-dev-team",
+        "us.amalit.ai",
+        "amalit-dev-team",
         "cm2v8p9qx0000abc123def456"
       ],
-      "out": "hrn:agenttask:hadronmemory.com:hadron-dev-team:cm2v8p9qx0000abc123def456"
+      "out": "hrn:agenttask:us.amalit.ai:amalit-dev-team:cm2v8p9qx0000abc123def456"
     },
     {
       "fn": "parseUrnV2",
       "in": [
-        "hrn:agenttask:hadronmemory.com:hadron-dev-team:cm2v8p9qx0000abc123def456"
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:cm2v8p9qx0000abc123def456"
       ],
       "out": {
         "scheme": "hrn",
         "type": "agenttask",
-        "root": "hadronmemory.com",
+        "root": "us.amalit.ai",
         "segments": [
-          "hadron-dev-team",
+          "amalit-dev-team",
           "cm2v8p9qx0000abc123def456"
         ]
       }
@@ -3623,7 +3623,7 @@
     {
       "fn": "isFlatV2",
       "in": [
-        "hrn:agenttask:hadronmemory.com:hadron-dev-team:cm2v8p9qx0000abc123def456"
+        "hrn:agenttask:us.amalit.ai:amalit-dev-team:cm2v8p9qx0000abc123def456"
       ],
       "out": true
     },
@@ -4407,7 +4407,7 @@
     {
       "fn": "parseUrnV2",
       "in": [
-        "hrn:action:hadronmemory.com:team-agent:task.finish.open-children"
+        "hrn:action:us.amalit.ai:team-agent:task.finish.open-children"
       ],
       "throws": "unknown-type"
     },
@@ -4456,12 +4456,12 @@
     {
       "fn": "parseUrnV2",
       "in": [
-        "hrn:eventcode:hadronmemory.com:team-agent:task.finish.open-children"
+        "hrn:eventcode:us.amalit.ai:team-agent:task.finish.open-children"
       ],
       "out": {
         "scheme": "hrn",
         "type": "eventcode",
-        "root": "hadronmemory.com",
+        "root": "us.amalit.ai",
         "segments": [
           "team-agent",
           "task.finish.open-children"
@@ -6648,14 +6648,14 @@
     {
       "fn": "parseUrnV2",
       "in": [
-        "hrn:appkey:hadronmemory.com:hadron-dev-team:cm3k7yq2v9w4x1z6ab5cd8ef"
+        "hrn:appkey:us.amalit.ai:amalit-dev-team:cm3k7yq2v9w4x1z6ab5cd8ef"
       ],
       "out": {
         "scheme": "hrn",
         "type": "appkey",
-        "root": "hadronmemory.com",
+        "root": "us.amalit.ai",
         "segments": [
-          "hadron-dev-team",
+          "amalit-dev-team",
           "cm3k7yq2v9w4x1z6ab5cd8ef"
         ]
       },

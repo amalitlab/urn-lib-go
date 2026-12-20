@@ -6,7 +6,7 @@ import (
 )
 
 // Canonical URN composition (specs 027 / 037). Ported verbatim from
-// hadron-server src/lib/urn.ts. Emits canonical hrn: form.
+// amalit-server src/lib/urn.ts. Emits canonical hrn: form.
 
 // FormatCanonicalUrn composes and canonicalizes a full URN from an entity type
 // and a bare-stored value (legacy single-colon or canonical :: hierarchy).

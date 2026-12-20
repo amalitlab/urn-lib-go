@@ -6,11 +6,11 @@ import (
 )
 
 // Display-chip parser/registry (spec-010). Ported from urn-lib-js src/display.ts
-// (originally hadron-portal's parse-urn.ts). DELIBERATELY separate from the
+// (originally amalit-portal's parse-urn.ts). DELIBERATELY separate from the
 // canonical parser: tolerant for rendering, splits a displayable URN into
 // {type, bareValue, fullUrn}, accepts legacy urn: input, always emits canonical
 // hrn:, and falls back to "unknown" for a missing/unregistered visible kind so
-// UI-registration gaps stay visible (hadron-portal#393).
+// UI-registration gaps stay visible (amalit-portal#393).
 
 // DisplayURNTypes — the visible URN kinds rendered as a typed chip. Narrower
 // than the canonical registry on purpose: a new visible kind must be added here

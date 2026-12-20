@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Canonical-form URN parser (spec 021). Ported verbatim from hadron-server
+// Canonical-form URN parser (spec 021). Ported verbatim from amalit-server
 // src/lib/urn.ts. Returns a *ParseError on any acceptance-rule violation.
 
 // ParsedURN is the result of ParseUrn. JSON tags match the conformance corpus.

@@ -1,9 +1,9 @@
-// Package urn is the Go implementation of the Hadron URN library, paired with
-// @hadron-memory/urn-lib-js. Both run the SAME conformance corpus
+// Package urn is the Go implementation of the Amalit URN library, paired with
+// @amalit/urn-lib-js. Both run the SAME conformance corpus
 // (fixtures/corpus.json) — the corpus is the contract, so the two cannot drift.
 //
 // This is increment 1: the pure "scheme + registry + normalize + slug" slice,
-// ported verbatim (v1 parity) from hadron-server/src/lib/urn.ts. parse/format/
+// ported verbatim (v1 parity) from amalit-server/src/lib/urn.ts. parse/format/
 // compose and the grammar-v2 flat forms land in later increments.
 package urn
 
