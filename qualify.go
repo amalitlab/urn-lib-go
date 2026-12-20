@@ -22,13 +22,13 @@ var minHierarchySegments = map[string]int{
 // bare v2 node URN is ambiguous. org and user have no hierarchy and carry no v1 note. urn-lib-js carries the same text.
 var minSegmentsHint = map[string]string{
 	"org":    `1 hierarchy segment (e.g., "acme.com")`,
-	"memory": `2 hierarchy segments (org:memory, e.g., "hrn:mem:acme.com:mmdata")`,
-	"agent":  `2 hierarchy segments (org:agent-slug, e.g., "hrn:agent:acme.com:coding-agent")`,
-	"app":    `2 hierarchy segments (org:app-slug, e.g., "hrn:app:acme.com:dev-app")`,
-	"node":   `3 hierarchy segments (org:memory:loc, e.g., "hrn:node:acme.com:mmdata:review:sort-imports")`,
-	"edge":   `3 hierarchy segments (org:memory:loc, e.g., "hrn:edge:acme.com:mmdata:intro:next")`,
+	"memory": `2 hierarchy segments (org:memory, e.g., "ama:mem:acme.com:mmdata")`,
+	"agent":  `2 hierarchy segments (org:agent-slug, e.g., "ama:agent:acme.com:coding-agent")`,
+	"app":    `2 hierarchy segments (org:app-slug, e.g., "ama:app:acme.com:dev-app")`,
+	"node":   `3 hierarchy segments (org:memory:loc, e.g., "ama:node:acme.com:mmdata:review:sort-imports")`,
+	"edge":   `3 hierarchy segments (org:memory:loc, e.g., "ama:edge:acme.com:mmdata:intro:next")`,
 	"user":   `1 hierarchy segment (the handle, e.g., "holger")`,
-	"secret": `2 hierarchy segments (owner root:name, e.g., "hrn:secret:acme.com:stripe-key"); an App secret is spelled hrn:secret:<root>:app:<app-slug>:<name>`,
+	"secret": `2 hierarchy segments (owner root:name, e.g., "ama:secret:acme.com:stripe-key"); an App secret is spelled ama:secret:<root>:app:<app-slug>:<name>`,
 }
 
 // v1StillAccepted is said after every hint that is not for org or user, so the v2 example does not read as a refusal of v1 input.
@@ -70,7 +70,7 @@ func (e *NotQualifiedError) Error() string {
 	if e.ParseCause != nil && e.ParseCause.Reason == ReasonFederationNotSupported {
 		return fmt.Sprintf("URN %q is not fully qualified: %s", e.OffendingValue, e.ParseCause.Error())
 	}
-	fixHint := `Use the canonical form "hrn:<type>:<root>[:<segment>...]", for example "hrn:mem:acme.com:mmdata" — the owner root is mandatory at the API boundary.` + v1StillAccepted
+	fixHint := `Use the canonical form "ama:<type>:<root>[:<segment>...]", for example "ama:mem:acme.com:mmdata" — the owner root is mandatory at the API boundary.` + v1StillAccepted
 	if e.ExpectedType != "" {
 		fixHint = fmt.Sprintf("Expected a %s URN with at least %s.", e.ExpectedType, minSegmentsHint[e.ExpectedType])
 		if e.ExpectedType != "org" && e.ExpectedType != "user" {
@@ -82,9 +82,9 @@ func (e *NotQualifiedError) Error() string {
 
 // parserFederationCause returns the ReasonFederationNotSupported refusal ParseUrn
 // gives input, or nil (and any error from ParseUrn that is not a *ParseError,
-// which is a defect). A bare input (no hrn:/urn: prefix, which this gate
+// which is a defect). A bare input (no ama:/urn: prefix, which this gate
 // accepts) is judged as the expected type: `<root>::<mem>::<loc>@other.example`
-// for a node is `hrn:node:<root>::<mem>::<loc>@other.example`.
+// for a node is `ama:node:<root>::<mem>::<loc>@other.example`.
 // A flat bare memory takes the v2 type word `mem`, the only one ParseUrn reads
 // flat (#37).
 func parserFederationCause(input, expectedType string) (*ParseError, error) {
@@ -118,7 +118,7 @@ func parserFederationCause(input, expectedType string) (*ParseError, error) {
 
 // An `@` straight after the type word is the `@<handle>` owner sigil, not a
 // suffix (nor is a leading one).
-var beforeSigilRe = regexp.MustCompile(`^(?:hrn|urn):[a-z][a-z0-9-]*:$`)
+var beforeSigilRe = regexp.MustCompile(`^(?:ama|hrn|urn):[a-z][a-z0-9-]*:$`)
 
 // suffixStart is the index of the `@` of a trailing `@<instance>` suffix, or -1.
 func suffixStart(input string) int {
@@ -152,8 +152,8 @@ func suffixFederationRefusal(input, expectedType string) *NotQualifiedError {
 	return refusal
 }
 
-var qualPrefixRe = regexp.MustCompile(`^(?:hrn|urn):([a-z][a-z0-9-]*):(.+)$`)
-var qualPrefixStripRe = regexp.MustCompile(`^(?:hrn|urn):[a-z][a-z0-9-]*:(.+)$`)
+var qualPrefixRe = regexp.MustCompile(`^(?:ama|hrn|urn):([a-z][a-z0-9-]*):(.+)$`)
+var qualPrefixStripRe = regexp.MustCompile(`^(?:ama|hrn|urn):[a-z][a-z0-9-]*:(.+)$`)
 var tripleColonRe = regexp.MustCompile(`:{3,}`)
 
 // AssertFullyQualifiedUrn rejects inputs that lack the fully-qualified shape for
@@ -194,7 +194,7 @@ func assertQualifiedShape(input, expectedType string) error {
 	if prefixType != "" && prefixType != expectedType {
 		isNodeRoleAlias := expectedType == "node" && nodeRoleAliases[prefixType]
 		// The grammar-v2 `mem` type word aliases `memory` at the boundary (#697
-		// emission flip), so a v2-emitted hrn:mem:root:slug qualifies as a memory.
+		// emission flip), so a v2-emitted ama:mem:root:slug qualifies as a memory.
 		isMemoryAlias := expectedType == "memory" && prefixType == "mem"
 		if !isNodeRoleAlias && !isMemoryAlias {
 			return &NotQualifiedError{OffendingValue: input, ExpectedType: expectedType}
@@ -225,8 +225,8 @@ func assertQualifiedShape(input, expectedType string) error {
 // NodeLikeURNParts is the result of SplitNodeUrn / SplitEdgeUrn (node and edge
 // share one shape). JSON tags match the corpus.
 //
-// Loc is GRAMMAR-NORMALIZED: both hrn:node:acme.com::specs::cor:urn and
-// hrn:node:acme.com:specs:cor:urn yield "cor:urn", so a caller never has to
+// Loc is GRAMMAR-NORMALIZED: both ama:node:acme.com::specs::cor:urn and
+// ama:node:acme.com:specs:cor:urn yield "cor:urn", so a caller never has to
 // know which grammar it was handed. That is the reason to prefer these
 // decomposers over ParsedURN.PathSegments, which is a RAW split whose shape
 // follows the input grammar (urn-lib-js#12).
@@ -250,7 +250,7 @@ func splitNodeLikeUrn(input, expectedType string) (NodeLikeURNParts, error) {
 	// the terminal atom and produce Loc "cor:urn#data", which is not a loc: no
 	// memory contains it, # is outside the atom charset, and a caller using it
 	// as a lookup key gets a silent miss. The v1 spelling of the same resource
-	// (hrn:data:<root>::<mem>::<loc>) yields a clean loc, so folding the
+	// (ama:data:<root>::<mem>::<loc>) yields a clean loc, so folding the
 	// fragment in would make one resource decompose two different ways.
 	fragment := ""
 	urn := input
@@ -283,7 +283,7 @@ func splitNodeLikeUrn(input, expectedType string) (NodeLikeURNParts, error) {
 	//       (<org>::<app>::<agent>::<role>::<loc> — in the parser only the final
 	//       segment is unbounded). Slicing a fixed two segments here silently
 	//       moved most of a multi-segment memory into the loc.
-	//   v2: hrn:<type>:<root>:<mem>:<loc...> — the memory is exactly ONE atom
+	//   v2: ama:<type>:<root>:<mem>:<loc...> — the memory is exactly ONE atom
 	//       after the root, and everything past it is the loc.
 	//
 	// Both still normalize to the same Loc for the common 3-part case, which is

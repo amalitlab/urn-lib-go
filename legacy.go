@@ -13,13 +13,13 @@ type LegacyParsedURN struct {
 }
 
 // `mem` is the grammar-v2 type word for a memory (v1 `memory` -> v2 `mem`, the
-// #697 emission flip). Accepted on input so a v2-emitted hrn:mem:... reference
+// #697 emission flip). Accepted on input so a v2-emitted ama:mem:... reference
 // round-trips; `memory` stays accepted forever (#239). The `mem` alias is
 // canonicalized to `memory` on parse so every `type == "memory"` consumer works.
-var legacyURNRe = regexp.MustCompile(`^(?:hrn|urn):(org|memory|mem|agent|app|node|edge|user):(.+)$`)
+var legacyURNRe = regexp.MustCompile(`^(?:ama|hrn|urn):(org|memory|mem|agent|app|node|edge|user):(.+)$`)
 var locRe = regexp.MustCompile(`^loc:(.+)$`)
 
-// ParseUrnInput strips the hrn:/urn:<type>: or loc: prefix and returns the type
+// ParseUrnInput strips the ama:/urn:<type>: or loc: prefix and returns the type
 // and bare value. The v2 `mem` type word is normalized to `memory`. Unprefixed
 // inputs are returned as type "unknown".
 func ParseUrnInput(input string) LegacyParsedURN {
@@ -60,7 +60,7 @@ func ValidateUrnType(parsed LegacyParsedURN, expected string) *string {
 
 // refusalSpelling is the prefix a refusal names a type by (#66): what a caller
 // should write. The parsed type stays "memory", but the emitted scheme word is
-// "mem", and a loc is written "loc:", since no hrn:loc: URN exists.
+// "mem", and a loc is written "loc:", since no ama:loc: URN exists.
 func refusalSpelling(typ string) string {
 	switch typ {
 	case "loc":

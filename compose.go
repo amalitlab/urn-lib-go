@@ -6,11 +6,11 @@ import (
 )
 
 // Canonical URN composition (specs 027 / 037). Ported verbatim from
-// amalit-server src/lib/urn.ts. Emits canonical hrn: form.
+// amalit-server src/lib/urn.ts. Emits canonical ama: form.
 
 // FormatCanonicalUrn composes and canonicalizes a full URN from an entity type
 // and a bare-stored value (legacy single-colon or canonical :: hierarchy).
-// Always returns the canonical hrn:<type>: form.
+// Always returns the canonical ama:<type>: form.
 func FormatCanonicalUrn(typ, bareValue string) (string, error) {
 	if strings.TrimSpace(bareValue) == "" {
 		return "", &ParseError{Input: "", Reason: ReasonEmptyBareValue}
@@ -37,12 +37,12 @@ func composeMemoryScopedUrn(typ, memURN, loc string) (string, error) {
 	return CanonicalScheme + ":" + typ + ":" + bareMemCanonical + "::" + loc, nil
 }
 
-// ComposeNodeUrn builds a canonical hrn:node:<mem>::<loc> URN.
+// ComposeNodeUrn builds a canonical ama:node:<mem>::<loc> URN.
 func ComposeNodeUrn(memURN, loc string) (string, error) {
 	return composeMemoryScopedUrn("node", memURN, loc)
 }
 
-// ComposeEdgeUrn builds a canonical hrn:edge:<mem>::<loc> URN.
+// ComposeEdgeUrn builds a canonical ama:edge:<mem>::<loc> URN.
 func ComposeEdgeUrn(memURN, loc string) (string, error) {
 	return composeMemoryScopedUrn("edge", memURN, loc)
 }
@@ -57,7 +57,7 @@ func stripPrefixOrThrow(u, expectedType string) (string, error) {
 		return normalized[len(pfx):], nil
 	}
 	if HasSchemePrefix(u) {
-		return "", fmt.Errorf("composeInstalledAgentUrn: expected hrn:%s: prefix; got %q", expectedType, u)
+		return "", fmt.Errorf("composeInstalledAgentUrn: expected ama:%s: prefix; got %q", expectedType, u)
 	}
 	return u, nil
 }
@@ -70,7 +70,7 @@ func splitMixedGrammar(path string) []string {
 }
 
 // ComposeInstalledAgentUrn composes the R2 canonical install URN for an Agent
-// installed in an App: hrn:agent:<installing-org>::<app-slug>::<author-org>:<agent-slug>.
+// installed in an App: ama:agent:<installing-org>::<app-slug>::<author-org>:<agent-slug>.
 // Inputs MUST be 2-segment (org + slug) URNs. Install-by-self collapses via cat 1.
 func ComposeInstalledAgentUrn(appURN, agentURN string) (string, error) {
 	appPath, err := stripPrefixOrThrow(appURN, "app")

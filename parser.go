@@ -18,8 +18,8 @@ type ParsedURN struct {
 	NeedsResolverCanonicalization bool     `json:"needsResolverCanonicalization"`
 }
 
-var locPrefixRe = regexp.MustCompile(`(?i)^((urn|hrn):)?loc:`)
-var prefixRe = regexp.MustCompile(`^(hrn|urn):([a-z][a-z0-9-]*):(.+)$`)
+var locPrefixRe = regexp.MustCompile(`(?i)^((ama|urn|hrn):)?loc:`)
+var prefixRe = regexp.MustCompile(`^(ama|hrn|urn):([a-z][a-z0-9-]*):(.+)$`)
 var embeddedLocRe = regexp.MustCompile(`(^|::)loc:`)
 var secretUserRootRe = regexp.MustCompile(`^user:([A-Za-z0-9._-]+)$`)
 
@@ -38,7 +38,7 @@ func rewriteSecretUserRoot(segments []string) []string {
 // validateSecretSegments: a v1 `::` secret URN is `<root>::<name>`, at most 2
 // segments. The #679 three-segment `<root>::<app|memory>:<slug>::<name>` arm is
 // REFUSED (cor:urn:010:01 r81 Legacy): it is never normalized into the App shape
-// hrn:secret:<root>:app:<app-slug>:<name>, which only the flat v2 grammar spells.
+// ama:secret:<root>:app:<app-slug>:<name>, which only the flat v2 grammar spells.
 func validateSecretSegments(input string, segments []string) error {
 	// One offending segment for one reason: the first part after the root.
 	if len(segments) > 2 {
@@ -224,7 +224,7 @@ func needsCat3(typ string, segments []string) bool {
 // equivalent to it. A v2-emitted URN of one of these types is delegated to
 // ParseUrnV2 and mapped into the ParsedURN shape (mem->memory, #697 emission
 // flip). v2-ONLY types (apprun, noderev, appkey, ...) are absent on purpose —
-// they never existed in the v1 parser surface, so a hrn:apprun:... input keeps
+// they never existed in the v1 parser surface, so a ama:apprun:... input keeps
 // its v1 unknown-type error rather than gaining a partial parse here.
 var v2ToV1Type = map[string]string{
 	"mem": "memory", "org": "org", "user": "user", "agent": "agent", "app": "app",
@@ -237,7 +237,7 @@ var v2ToV1Type = map[string]string{
 // v2 demoted the v1 node-PART type words — the registry's NodeParts, i.e. `data`
 // and `condition` — from standalone types to `#<part>` fragments hanging off the
 // parent node (#696). The demotion changed the SPELLING, not the meaning: v1's
-// hrn:data:<root>::<mem>::<loc> and v2's hrn:node:<root>:<mem>:<loc>#data name
+// ama:data:<root>::<mem>::<loc> and v2's ama:node:<root>:<mem>:<loc>#data name
 // the same resource, and v1's data URN carries exactly the parent node's path —
 // only its type word differs. So the fragment maps back onto its v1 type word
 // for Type dispatch, precisely as `mem` maps onto `memory` above.
@@ -262,8 +262,8 @@ var v2FragmentToV1Type = func() map[string]string {
 // already flat/pool-rooted, so no D11 resolver canonicalization applies.
 //
 // A FRAGMENTED input maps its fragment onto the fragment's v1 type word
-// (urn-lib-js#8): hrn:node:<root>:<mem>:<loc>#data parses as Type "data" over
-// the same path, which is exactly the v1 hrn:data:<root>::<mem>::<loc> reading.
+// (urn-lib-js#8): ama:node:<root>:<mem>:<loc>#data parses as Type "data" over
+// the same path, which is exactly the v1 ama:data:<root>::<mem>::<loc> reading.
 // The fragment stays in ParserCanonical so the canonical string round-trips.
 func tryParseFlatV2(input string) (ParsedURN, bool) {
 	parsed, err := ParseUrnV2(input)
@@ -287,7 +287,7 @@ func tryParseFlatV2(input string) (ParsedURN, bool) {
 	// had for the v1 spelling. A fragment with no v1 type word (none today —
 	// v2Fragments is {data}) is declined rather than silently flattened.
 	//
-	// A fragment on a v2-ONLY parent (hrn:apprun:...#data) never reaches here:
+	// A fragment on a v2-ONLY parent (ama:apprun:...#data) never reaches here:
 	// its parent type has no v2ToV1Type entry, so it keeps its v1 unknown-type
 	// error like every other v2-only type.
 	typ := mappedType
@@ -302,7 +302,7 @@ func tryParseFlatV2(input string) (ParsedURN, bool) {
 	}
 
 	parserRewrites := []string{}
-	if strings.HasPrefix(input, LegacyScheme+":") {
+	if strings.HasPrefix(input, LegacyScheme+":") || strings.HasPrefix(input, PreRenameScheme+":") {
 		parserRewrites = append(parserRewrites, "legacy-urn-scheme")
 	}
 	pathSegments := append([]string{parsed.Root}, parsed.Segments...)
@@ -374,8 +374,8 @@ func parseUrnNoFederation(input string) (ParsedURN, error) {
 // symptom of the surface, not the defect in the URN.
 //
 // The discriminator is whether removing the fragment makes the input parse. If
-// it does, the fragment is the whole problem. If it doesn't — hrn:worker:...#data,
-// hrn:apprun:...#data, whose type words have no v1 equivalent at all — the
+// it does, the fragment is the whole problem. If it doesn't — ama:worker:...#data,
+// ama:apprun:...#data, whose type words have no v1 equivalent at all — the
 // original error stands, because fixing the fragment alone would NOT make the
 // URN parse and reporting it would send the caller down the wrong path.
 func fragmentOnlyFailure(input string) *ParseError {
@@ -400,7 +400,7 @@ func parseUrnV1(input string) (ParsedURN, error) {
 	if m == nil {
 		return ParsedURN{}, &ParseError{Input: input, Reason: ReasonMalformedGrammar}
 	}
-	legacySchemeUsed := m[1] == LegacyScheme
+	legacySchemeUsed := m[1] != CanonicalScheme
 	typ := m[2]
 	if !urnTypeSet[typ] {
 		return ParsedURN{}, &ParseError{Input: input, Reason: ReasonUnknownType}
