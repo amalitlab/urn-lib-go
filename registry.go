@@ -1,6 +1,6 @@
 package urn
 
-// The type registry (locked, v1-parity). Ported from hadron-server src/lib/urn.ts.
+// The type registry (locked, v1-parity). Ported from amalit-server src/lib/urn.ts.
 
 // CoreTypes are the core URN types.
 var CoreTypes = []string{

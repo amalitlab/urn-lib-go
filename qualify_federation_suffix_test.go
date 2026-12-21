@@ -27,7 +27,7 @@ func gateCause(t *testing.T, input, expectedType string) *ParseError {
 // federation cause.
 func TestStackedSuffixesAreRefusedWithoutCause(t *testing.T) {
 	for n := 1; n <= 5; n++ {
-		input := "hrn:memory:acme.com:slug" + strings.Repeat("@a.example", n)
+		input := "ama:memory:acme.com:slug" + strings.Repeat("@a.example", n)
 		var nq *NotQualifiedError
 		if err := AssertFullyQualifiedUrn(input, "memory"); !errors.As(err, &nq) {
 			t.Errorf("%d suffixes: err = %v", n, err)
@@ -41,15 +41,15 @@ func TestStackedSuffixesAreRefusedWithoutCause(t *testing.T) {
 // in both parsers.
 func TestLongSuffixChainIsBounded(t *testing.T) {
 	suffixes := strings.Repeat("@a.example", 100_000)
-	core := "hrn:memory:acme.com:slug"
+	core := "ama:memory:acme.com:slug"
 	start := time.Now()
-	for input, typ := range map[string]string{core + suffixes: "memory", "hrn:node:acme.com:mem:loc" + suffixes: "node"} {
+	for input, typ := range map[string]string{core + suffixes: "memory", "ama:node:acme.com:mem:loc" + suffixes: "node"} {
 		var nq *NotQualifiedError
 		if err := AssertFullyQualifiedUrn(input, typ); !errors.As(err, &nq) {
 			t.Errorf("gate: err type %T", err)
 		}
 	}
-	for _, input := range []string{core + suffixes, "hrn:mem:acme.com:slug" + suffixes, "hrn:org:acme.com" + suffixes, core + "#data" + suffixes} {
+	for _, input := range []string{core + suffixes, "ama:mem:acme.com:slug" + suffixes, "ama:org:acme.com" + suffixes, core + "#data" + suffixes} {
 		var pe *ParseError
 		if _, err := ParseUrn(input); !errors.As(err, &pe) {
 			t.Errorf("ParseUrn: err type %T", err)

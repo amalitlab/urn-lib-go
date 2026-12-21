@@ -5,20 +5,20 @@ import (
 	"strings"
 )
 
-// Grammar v2 — the FLAT, pool-rooted forms (hadron-server#694, decision
+// Grammar v2 — the FLAT, pool-rooted forms (amalit-server#694, decision
 // D-2026-07-15-001). ADDITIVE and coexisting with the v1 surface. See
 // urn-lib-js src/v2.ts for the full contract.
 //
-// v2 shape:  hrn:<type>:<root>[:<segment>...][#<fragment>]  (single colon)
+// v2 shape:  ama:<type>:<root>[:<segment>...][#<fragment>]  (single colon)
 //
 // Per-entity arity/container semantics (#696, decision D-2026-07-15-006):
-//   secret   hrn:secret:<root>:<name>                 — org/user root + 1 name atom;
-//            hrn:secret:<root>:app:<app-slug>:<name>  — the App shape (literal `app`).
-//   apprun   hrn:apprun:<root>:<app>:<run-id>         — fixed 2 segments.
-//   worker   hrn:worker:<root>:<app>:<worker-slug>    — fixed 2 segments. The leaf
+//   secret   ama:secret:<root>:<name>                 — org/user root + 1 name atom;
+//            ama:secret:<root>:app:<app-slug>:<name>  — the App shape (literal `app`).
+//   apprun   ama:apprun:<root>:<app>:<run-id>         — fixed 2 segments.
+//   worker   ama:worker:<root>:<app>:<worker-slug>    — fixed 2 segments. The leaf
 //            is the Worker's DERIVED slug column, never its display name (which
 //            carries no charset constraint) — see cor:agt:020:02.
-//   noderev  hrn:noderev:<root>:<mem>:<loc...>:<rev>  — END-ANCHORED: last atom
+//   noderev  ama:noderev:<root>:<mem>:<loc...>:<rev>  — END-ANCHORED: last atom
 //            is the revision id, first post-root atom is the memory, everything
 //            between is the (variable-length, opaque) node loc.
 //   node/edge  the loc is an OPAQUE terminal (never re-split into source:target).
@@ -59,7 +59,7 @@ type ParsedURNV2 struct {
 	Fragment string `json:"fragment,omitempty"`
 }
 
-// ParsedNodeRevURNV2 is the END-ANCHORED decomposition of a hrn:noderev URN.
+// ParsedNodeRevURNV2 is the END-ANCHORED decomposition of a ama:noderev URN.
 type ParsedNodeRevURNV2 struct {
 	Scheme string `json:"scheme"`
 	Type   string `json:"type"`
@@ -69,7 +69,7 @@ type ParsedNodeRevURNV2 struct {
 	Rev    string `json:"rev"`
 }
 
-var v2PrefixRe = regexp.MustCompile(`^(hrn|urn):([a-z][a-z0-9-]*):(.+)$`)
+var v2PrefixRe = regexp.MustCompile(`^(ama|hrn|urn):([a-z][a-z0-9-]*):(.+)$`)
 
 // validateV2Arity enforces the #696 per-type flat-segment arity. `segments` is
 // everything AFTER the root atom. Only the fixed-shape types constrain arity;
@@ -110,7 +110,7 @@ var v2ReservedRoots = map[string]bool{"server": true, "platform": true}
 // validAiConfShape reports whether `segments` (everything after the root) is a
 // legal aiconf shape. The kind word decides the arity: `org` takes exactly 2
 // (org:<name>), `app`/`agent` exactly 3 (<kind>:<owner-slug>:<name>), anything
-// else is refused. A HadronServer owner has no URN form, so `server` is refused
+// else is refused. An AmalitServer owner has no URN form, so `server` is refused
 // as a kind. Under a reserved root the type takes exactly ONE part, the name.
 func validAiConfShape(root string, segments []string) bool {
 	if v2ReservedRoots[strings.ToLower(root)] {
@@ -213,7 +213,7 @@ func parseUrnV2Strict(input string) (ParsedURNV2, error) {
 	if fragment != "" && !v2FragmentParentTypes[typ] {
 		return ParsedURNV2{}, &ParseError{Input: input, Reason: ReasonInvalidSegmentShape, OffendingSegment: "#" + fragment}
 	}
-	return ParsedURNV2{Scheme: "hrn", Type: typ, Root: atoms[0], Segments: segments, Fragment: fragment}, nil
+	return ParsedURNV2{Scheme: "ama", Type: typ, Root: atoms[0], Segments: segments, Fragment: fragment}, nil
 }
 
 // ComposeUrnV2 composes a canonical grammar-v2 flat URN.
@@ -255,12 +255,12 @@ func IsFlatV2(input string) bool {
 
 // ─── Per-entity typed helpers (#696) ────────────────────────────────────────
 
-// ComposeSecretUrnV2 composes hrn:secret:<root>:<name> (org/user root + name).
+// ComposeSecretUrnV2 composes ama:secret:<root>:<name> (org/user root + name).
 func ComposeSecretUrnV2(root, name string) (string, error) {
 	return ComposeUrnV2("secret", root, name)
 }
 
-// ComposeAppSecretUrnV2 composes hrn:secret:<root>:app:<app-slug>:<name>, a
+// ComposeAppSecretUrnV2 composes ama:secret:<root>:app:<app-slug>:<name>, a
 // secret owned by an App (cor:urn:010:01). It emits the lowercase `app` marker
 // and refuses everything ParseUrnV2 refuses: a reserved root and a malformed
 // slug or name.
@@ -272,9 +272,9 @@ func ComposeAppSecretUrnV2(root, appSlug, name string) (string, error) {
 type SecretOwnerKind string
 
 const (
-	// SecretOwnerApp is the App shape hrn:secret:<root>:app:<app-slug>:<name>.
+	// SecretOwnerApp is the App shape ama:secret:<root>:app:<app-slug>:<name>.
 	SecretOwnerApp SecretOwnerKind = "app"
-	// SecretOwnerRoot is the flat shape hrn:secret:<root>:<name>, owned by the
+	// SecretOwnerRoot is the flat shape ama:secret:<root>:<name>, owned by the
 	// org or user the root names (the URN alone cannot tell those two apart).
 	SecretOwnerRoot SecretOwnerKind = "root"
 )
@@ -291,7 +291,7 @@ type ParsedSecretURNV2 struct {
 	Name    string `json:"name"`
 }
 
-// ParseSecretUrnV2 parses a hrn:secret URN (either shape) and reports which
+// ParseSecretUrnV2 parses a ama:secret URN (either shape) and reports which
 // shape it is. Anything ParseUrnV2 refuses is refused; a well-formed URN of
 // another type is refused as ReasonWrongType.
 func ParseSecretUrnV2(input string) (ParsedSecretURNV2, error) {
@@ -304,17 +304,17 @@ func ParseSecretUrnV2(input string) (ParsedSecretURNV2, error) {
 		return ParsedSecretURNV2{}, &ParseError{Input: input, Reason: ReasonWrongType}
 	}
 	if len(p.Segments) == 3 {
-		return ParsedSecretURNV2{Scheme: "hrn", Type: "secret", Root: p.Root, OwnerKind: SecretOwnerApp, AppSlug: p.Segments[1], Name: p.Segments[2]}, nil
+		return ParsedSecretURNV2{Scheme: "ama", Type: "secret", Root: p.Root, OwnerKind: SecretOwnerApp, AppSlug: p.Segments[1], Name: p.Segments[2]}, nil
 	}
-	return ParsedSecretURNV2{Scheme: "hrn", Type: "secret", Root: p.Root, OwnerKind: SecretOwnerRoot, Name: p.Segments[0]}, nil
+	return ParsedSecretURNV2{Scheme: "ama", Type: "secret", Root: p.Root, OwnerKind: SecretOwnerRoot, Name: p.Segments[0]}, nil
 }
 
-// ComposeAppRunUrnV2 composes hrn:apprun:<root>:<app>:<run-id>.
+// ComposeAppRunUrnV2 composes ama:apprun:<root>:<app>:<run-id>.
 func ComposeAppRunUrnV2(root, app, runID string) (string, error) {
 	return ComposeUrnV2("apprun", root, app, runID)
 }
 
-// ComposeWorkerUrnV2 composes hrn:worker:<root>:<app>:<worker-slug> — a Worker,
+// ComposeWorkerUrnV2 composes ama:worker:<root>:<app>:<worker-slug> — a Worker,
 // the named casting of an Agent into an App (cor:dmo:050:11). The leaf atom is
 // the Worker's stored `slug` column, DERIVED from its name at cast time and
 // iterated to uniqueness; it is never the display name, which carries no charset
@@ -323,19 +323,19 @@ func ComposeWorkerUrnV2(root, app, workerSlug string) (string, error) {
 	return ComposeUrnV2("worker", root, app, workerSlug)
 }
 
-// ComposeTickerUrnV2 composes hrn:ticker:<root>:<app>:<ticker-slug> using the permanent derived slug.
+// ComposeTickerUrnV2 composes ama:ticker:<root>:<app>:<ticker-slug> using the permanent derived slug.
 func ComposeTickerUrnV2(root, app, tickerSlug string) (string, error) {
 	return ComposeUrnV2("ticker", root, app, tickerSlug)
 }
 
-// ComposeGrantUrnV2 composes hrn:grant:<root>:<app>:<grant-id> (cor:urn:010:01).
+// ComposeGrantUrnV2 composes ama:grant:<root>:<app>:<grant-id> (cor:urn:010:01).
 // The grant id follows the ordinary atom rules; it is not restricted to UUIDs.
 func ComposeGrantUrnV2(root, app, grantID string) (string, error) {
 	return ComposeUrnV2("grant", root, app, grantID)
 }
 
-// ComposeAppKeyUrnV2 composes hrn:appkey:<root>:<app>:<key-id> (cor:urn:010:01
-// App key row, Decided Holger 2026-11-26, answer A on hadron-server#4528). The
+// ComposeAppKeyUrnV2 composes ama:appkey:<root>:<app>:<key-id> (cor:urn:010:01
+// App key row, Decided Holger 2026-11-26, answer A on amalit-server#4528). The
 // leaf is the key's id, never its label, preview or hash; the URN is computed,
 // not stored. The id follows the ordinary atom rules only — the server's Prisma
 // default is a cuid and its client extension mints its own ids, so more than
@@ -346,7 +346,7 @@ func ComposeAppKeyUrnV2(root, app, keyID string) (string, error) {
 	return ComposeUrnV2("appkey", root, app, keyID)
 }
 
-// ComposeAgentTaskUrnV2 composes hrn:agenttask:<root>:<app>:<handle> using the
+// ComposeAgentTaskUrnV2 composes ama:agenttask:<root>:<app>:<handle> using the
 // task's handle, emitted lower case (ruling 0278): the URN is computed at read
 // time from org, App and handle, entirely in lower case — AT3.405 composes as
 // …:at3.405. The handle is task-scoped and permanent (ruling 0065); input
@@ -374,17 +374,17 @@ func lowerASCII(s string) string {
 	return string(b)
 }
 
-// ComposeAppEventUrnV2 composes hrn:appevent:<root>:<app-slug>:<event-id>, an App event-stream row (cor:urn:010:01). v2-only.
+// ComposeAppEventUrnV2 composes ama:appevent:<root>:<app-slug>:<event-id>, an App event-stream row (cor:urn:010:01). v2-only.
 func ComposeAppEventUrnV2(root, appSlug, eventID string) (string, error) {
 	return ComposeUrnV2("appevent", root, appSlug, eventID)
 }
 
-// ComposeEventCodeUrnV2 composes hrn:eventcode:<root>:<agent-slug>:<code>, keyed on the Team Agent (cor:urn:010:01).
+// ComposeEventCodeUrnV2 composes ama:eventcode:<root>:<agent-slug>:<code>, keyed on the Team Agent (cor:urn:010:01).
 func ComposeEventCodeUrnV2(root, agentSlug, code string) (string, error) {
 	return ComposeUrnV2("eventcode", root, agentSlug, code)
 }
 
-// ComposeNodeRevUrnV2 composes hrn:noderev:<root>:<mem>:<loc...>:<rev>. `loc`
+// ComposeNodeRevUrnV2 composes ama:noderev:<root>:<mem>:<loc...>:<rev>. `loc`
 // may be a multi-atom node loc (colon-joined); it is split into its atoms so the
 // terminal rev stays end-anchored.
 func ComposeNodeRevUrnV2(root, mem, loc, rev string) (string, error) {
@@ -405,13 +405,13 @@ func ComposeDataFragmentV2(parentURN string) (string, error) {
 	if !v2FragmentParentTypes[p.Type] || p.Fragment != "" {
 		return "", &ParseError{Input: parentURN, Reason: ReasonInvalidSegmentShape, OffendingSegment: parentURN}
 	}
-	// Recompose from the parsed pieces so the result is always canonical hrn: —
+	// Recompose from the parsed pieces so the result is always canonical ama: —
 	// a legacy urn:-scheme parent must not leak its scheme into the emission.
 	all := append([]string{p.Root}, p.Segments...)
 	return CanonicalScheme + ":" + p.Type + ":" + strings.Join(all, ":") + "#data", nil
 }
 
-// ParseNodeRevUrnV2 parses and END-ANCHORED-decomposes a hrn:noderev URN (#696).
+// ParseNodeRevUrnV2 parses and END-ANCHORED-decomposes a ama:noderev URN (#696).
 // The LAST atom is the revision id; the FIRST post-root atom is the memory slug;
 // everything between is the variable-length, opaque node loc.
 func ParseNodeRevUrnV2(input string) (ParsedNodeRevURNV2, error) {
@@ -425,5 +425,5 @@ func ParseNodeRevUrnV2(input string) (ParsedNodeRevURNV2, error) {
 	memory := p.Segments[0]
 	rev := p.Segments[len(p.Segments)-1]
 	loc := strings.Join(p.Segments[1:len(p.Segments)-1], ":")
-	return ParsedNodeRevURNV2{Scheme: "hrn", Type: "noderev", Root: p.Root, Memory: memory, Loc: loc, Rev: rev}, nil
+	return ParsedNodeRevURNV2{Scheme: "ama", Type: "noderev", Root: p.Root, Memory: memory, Loc: loc, Rev: rev}, nil
 }

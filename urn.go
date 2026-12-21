@@ -1,9 +1,9 @@
-// Package urn is the Go implementation of the Hadron URN library, paired with
-// @hadron-memory/urn-lib-js. Both run the SAME conformance corpus
+// Package urn is the Go implementation of the Amalit URN library, paired with
+// @amalit/urn-lib-js. Both run the SAME conformance corpus
 // (fixtures/corpus.json) — the corpus is the contract, so the two cannot drift.
 //
 // This is increment 1: the pure "scheme + registry + normalize + slug" slice,
-// ported verbatim (v1 parity) from hadron-server/src/lib/urn.ts. parse/format/
+// ported verbatim (v1 parity) from amalit-server/src/lib/urn.ts. parse/format/
 // compose and the grammar-v2 flat forms land in later increments.
 package urn
 
@@ -12,10 +12,13 @@ import (
 	"strings"
 )
 
-// Scheme prefixes (issue #239). hrn: is canonical; legacy urn: is accepted on
-// input forever. Every emission path composes hrn:.
+// Scheme prefixes (issue #239). ama: is canonical and the only scheme any
+// emission path composes. The earlier hrn: (pre-Amalit-rename) and the legacy
+// urn: are accepted on input forever and normalized to ama:.
 const (
-	CanonicalScheme = "hrn"
+	CanonicalScheme = "ama"
+	// PreRenameScheme is the hrn: scheme emitted before the Hadron-to-Amalit rename.
+	PreRenameScheme = "hrn"
 	LegacyScheme    = "urn"
 )
 
@@ -24,18 +27,20 @@ const (
 // internals and server-side minters stop re-typing the bare literal 64 (#715).
 const MaxAtomLen = 64
 
-var schemePrefixRe = regexp.MustCompile(`^(?:hrn|urn):`)
+var schemePrefixRe = regexp.MustCompile(`^(?:ama|hrn|urn):`)
 
 // HasSchemePrefix reports whether input leads with a scheme prefix.
 func HasSchemePrefix(input string) bool {
 	return schemePrefixRe.MatchString(input)
 }
 
-// NormalizeScheme rewrites a leading legacy urn: scheme to canonical hrn:.
-// Bare and already-canonical inputs pass through.
+// NormalizeScheme rewrites a leading hrn: or legacy urn: scheme to canonical
+// ama:. Bare and already-canonical inputs pass through.
 func NormalizeScheme(input string) string {
-	if strings.HasPrefix(input, "urn:") {
-		return "hrn:" + input[len("urn:"):]
+	for _, old := range []string{"hrn:", "urn:"} {
+		if strings.HasPrefix(input, old) {
+			return "ama:" + input[len(old):]
+		}
 	}
 	return input
 }
@@ -119,10 +124,10 @@ func ValidateUserSlug(slug string) error {
 var principalRootIDRe = regexp.MustCompile(`^(?:[0-9a-f]{32}|c[a-z0-9]{24})$`)
 
 // validatePrincipalRoot applies registration policy only; parse/compose stay lenient.
-// `hrn`, `urn` and `server` are reserved roots, case-insensitively (cor:urn:010:01).
+// `ama`, `hrn`, `urn` and `server` are reserved roots, case-insensitively (cor:urn:010:01).
 func validatePrincipalRoot(root string) error {
 	lower := strings.ToLower(root)
-	if lower == "hrn" || lower == "urn" || lower == "server" {
+	if lower == "ama" || lower == "hrn" || lower == "urn" || lower == "server" {
 		return &ParseError{Input: root, Reason: ReasonReservedWordSlug, OffendingSegment: root}
 	}
 	if err := ValidateUserSlug(root); err != nil {

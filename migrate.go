@@ -2,7 +2,7 @@ package urn
 
 import "time"
 
-// Per-row migration gate (spec 021 FR-032). Ported verbatim from hadron-server
+// Per-row migration gate (spec 021 FR-032). Ported verbatim from amalit-server
 // src/lib/urn.ts. NOTE: this is the online-migration dispatch keyed on a DB
 // row's URNNormalizedAt — transient by design and arguably server-specific;
 // kept here for surface completeness.

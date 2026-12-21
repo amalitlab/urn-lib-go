@@ -1,17 +1,30 @@
 # urn-lib-go
 
-Hadron URN compose / parse / normalize for Go.
+Amalit URN compose / parse / normalize for Go.
 
 Paired with [`urn-lib-js`](https://github.com/amalitlab/urn-lib-js). Both
 implementations run the **same conformance corpus** (`fixtures/corpus.json`) —
 the corpus is the contract, so the two languages cannot drift. This exists to
 replace the copy-pasted URN parsers that had already drifted across
-hadron-server / portal / docs / cli (hadron-server#239, #693).
+amalit-server / portal / docs / cli (amalit-server#239, #693).
+
+## URN scheme
+
+New URNs are always emitted with the `ama:` scheme. For input, `ama:`, the
+pre-rename `hrn:` (Hadron Resource Name) and the legacy `urn:` are all accepted
+forever and normalize to `ama:`. `ama`, `hrn` and `urn` are reserved root words (an org or user
+already named `ama` or `hrn` is refused from this release on; check before adopting).
+
+`IsFlatV2` and `IsParserCanonical` answer true only for the canonical `ama:` spelling, so an
+`hrn:` or `urn:` input is false by design (it parses, but it does not round-trip).
+`ParseFor` keeps a stored row's URN as written (scheme differences are tolerated, #239), so a
+store may hold both `hrn:` and `ama:` rows until its owner migrates them; this library does
+not rewrite stored rows.
 
 ## Status
 
 **Increment 1 — v1-parity core.** Ports the pure, self-contained slice of
-`hadron-server/src/lib/urn.ts` verbatim, behind the shared corpus:
+`amalit-server/src/lib/urn.ts` verbatim, behind the shared corpus:
 
 - **scheme** — `HasSchemePrefix`, `NormalizeScheme`, `CanonicalScheme`, `LegacyScheme`
 - **registry** — the locked type registry (`CoreTypes`, `RoleMarkers`, reserved slugs, …)
@@ -24,7 +37,7 @@ hadron-server / portal / docs / cli (hadron-server#239, #693).
 
 Not yet ported (later increments, gated by the same corpus): the **qualification**
 family (`AssertFullyQualifiedUrn`, `SplitNodeUrn`) and the install/migration
-helpers, then the **grammar-v2 flat forms** (hadron-server#694).
+helpers, then the **grammar-v2 flat forms** (amalit-server#694).
 
 ## Usage
 
@@ -55,14 +68,14 @@ go test ./...
 
 ## Event codes (grammar v2)
 
-`hrn:eventcode:<root>:<agent-slug>:<code>` has exactly two segments after the root,
+`ama:eventcode:<root>:<agent-slug>:<code>` has exactly two segments after the root,
 keyed on the Team Agent (cor:urn:010:01). Use `ComposeEventCodeUrnV2`; it parses
 through `ParseUrnV2`, renders its own `eventcode` display badge and normalizes a
-legacy `urn:` prefix to `hrn:`. The code follows the shared atom rule (a dotted
+legacy `urn:` prefix to `ama:`. The code follows the shared atom rule (a dotted
 code such as `task.finish.open-children` is valid, at most 64 characters). It has
 no v1 equivalent; `ParseUrn` rejects it with `unknown-type`.
 
-The type was called `action` before corpus v26. `hrn:action:…` is never accepted
+The type was called `action` before corpus v26. `ama:action:…` is never accepted
 or normalized as a legacy spelling of `eventcode`: `action` is no longer a
 registered type (the word stays reserved for grants), so the string is refused
 like any unregistered type word (`unknown-type`; the unknown chip in
@@ -70,19 +83,19 @@ like any unregistered type word (`unknown-type`; the unknown chip in
 
 ## App events (grammar v2)
 
-`hrn:appevent:<root>:<app-slug>:<event-id>` has exactly two segments after the root,
+`ama:appevent:<root>:<app-slug>:<event-id>` has exactly two segments after the root,
 keyed on the App (cor:urn:010:01). Use `ComposeAppEventUrnV2`; it parses through
 `ParseUrnV2`, renders its own `appevent` display badge and normalizes a legacy `urn:`
-prefix to `hrn:`. The event id follows the shared atom rule (at most 64 characters);
+prefix to `ama:`. The event id follows the shared atom rule (at most 64 characters);
 `#data` is refused. It is v2-only and has no v1 equivalent; `ParseUrn` rejects it with
 `unknown-type`.
 
 ## Grants (grammar v2)
 
-`hrn:grant:<root>:<app-slug>:<grant-id>` has exactly two segments after the root,
+`ama:grant:<root>:<app-slug>:<grant-id>` has exactly two segments after the root,
 keyed on the App (cor:urn:010:01). Use `ComposeGrantUrnV2`; it parses through
 `ParseUrnV2`, renders its own `grant` display badge and normalizes a legacy `urn:`
-prefix to `hrn:`. The grant id follows the ordinary atom charset and length rules
+prefix to `ama:`. The grant id follows the ordinary atom charset and length rules
 (at most 64 characters), without a UUID-only restriction; `#data` is refused.
 
 Current behavior: the v1 `ParseUrn` registry does not include `grant`, so it
@@ -92,12 +105,12 @@ Org-scoped grants and PrincipalGrant rows are outside this shape.
 
 ## App keys (grammar v2)
 
-`hrn:appkey:<root>:<app-slug>:<key-id>` addresses one credential of an App
+`ama:appkey:<root>:<app-slug>:<key-id>` addresses one credential of an App
 (cor:urn:010:01, App key row; Decided, Holger 2026-11-26, answer A on
-hadron-server#4528). It has exactly two segments after the root, like
-`hrn:grant`. Use `ComposeAppKeyUrnV2` with the key's id; it parses through
+amalit-server#4528). It has exactly two segments after the root, like
+`ama:grant`. Use `ComposeAppKeyUrnV2` with the key's id; it parses through
 `ParseUrnV2`, renders its own `appkey` display badge, normalizes a legacy
-`urn:` prefix to `hrn:` and refuses a `#data` fragment. The key id follows the
+`urn:` prefix to `ama:` and refuses a `#data` fragment. The key id follows the
 ordinary atom charset and length rules (at most 64 characters) — the server's
 Prisma default is a cuid and its client extension mints its own ids, so more
 than one shape exists and no id format is matched. The leaf is never the key's
@@ -110,20 +123,20 @@ registry does not include `appkey`, so it returns `unknown-type`.
 
 ## AI service configs (grammar v2)
 
-`hrn:aiconf:<root>:<owner-kind>[:<owner-slug>]:<name>`: the kind word after the
-root decides the arity. `org` takes exactly two segments (`hrn:aiconf:acme.com:org:default`),
-`app` and `agent` exactly three (`hrn:aiconf:acme.com:app:mealplan:default`); any
+`ama:aiconf:<root>:<owner-kind>[:<owner-slug>]:<name>`: the kind word after the
+root decides the arity. `org` takes exactly two segments (`ama:aiconf:acme.com:org:default`),
+`app` and `agent` exactly three (`ama:aiconf:acme.com:app:mealplan:default`); any
 other kind word is refused as `invalid-segment-shape`, including `server`, because a
-HadronServer owner has no URN form. Under the reserved roots `server` and `platform`
-the type takes exactly one part, the name (`hrn:aiconf:server:default`). Build one
+AmalitServer owner has no URN form. Under the reserved roots `server` and `platform`
+the type takes exactly one part, the name (`ama:aiconf:server:default`). Build one
 with `ComposeUrnV2("aiconf", root, ...)`; a name ending in `-` or `_` is refused as an
-invalid atom. Whether the kind matches the config's real owner is resolution, in hadron-server.
+invalid atom. Whether the kind matches the config's real owner is resolution, in amalit-server.
 
 ## Secrets (grammar v2)
 
-Two shapes, decided by arity: the flat `hrn:secret:<root>:<name>` (org or user
-root plus one name; `hrn:secret:acme.com:app` is a flat secret named `app`) and the
-App shape `hrn:secret:<root>:app:<app-slug>:<name>` with the literal lowercase
+Two shapes, decided by arity: the flat `ama:secret:<root>:<name>` (org or user
+root plus one name; `ama:secret:acme.com:app` is a flat secret named `app`) and the
+App shape `ama:secret:<root>:app:<app-slug>:<name>` with the literal lowercase
 `app` marker (`APP`, `memory`, `org`, `agent`, `user` there name no shape). Two
 parts, and any other longer form, are `invalid-segment-shape`; slug and name follow
 the ordinary atom rules; a reserved root (`server`, `platform`, any case) never takes
@@ -131,19 +144,19 @@ the App shape. Build with `ComposeSecretUrnV2` / `ComposeAppSecretUrnV2`; tell t
 shapes apart with `ParseSecretUrnV2` (`OwnerKind` `app` with `AppSlug`, or `root`)
 instead of re-deriving the arity. `ParseSecretUrnV2` refuses a well-formed URN of
 another type as `wrong-type`. The superseded v1 `::` App/memory spelling
-(`hrn:secret:<root>::<app|memory>:<slug>::<name>`) is refused by `ParseUrn`, never
+(`ama:secret:<root>::<app|memory>:<slug>::<name>`) is refused by `ParseUrn`, never
 normalized; the v1 spellings of the flat shape stay accepted.
 
 ## Tickers and agent tasks (grammar v2)
 
-`hrn:ticker:<root>:<app-slug>:<ticker-slug>` and
-`hrn:agenttask:<root>:<app-slug>:<handle>` each have exactly two segments after
+`ama:ticker:<root>:<app-slug>:<ticker-slug>` and
+`ama:agenttask:<root>:<app-slug>:<handle>` each have exactly two segments after
 the root. Use `ComposeTickerUrnV2` with the ticker's permanent derived slug and
 `ComposeAgentTaskUrnV2` with the task's handle, emitted lower case (ruling
 0278): the URN is computed at read time from org, App and handle, entirely in
 lower case, so `AT3.405` composes as `…:at3.405`. Both parse through
 `ParseUrnV2`, render their own display badge, and normalize a legacy `urn:`
-prefix to `hrn:`. They have no v1 equivalent; `ParseUrn` rejects them with
+prefix to `ama:`. They have no v1 equivalent; `ParseUrn` rejects them with
 `unknown-type`.
 
 Task handles follow the shared URN atom rule (letters/digits, dots, underscores
@@ -168,10 +181,10 @@ complete URN followed by `@<instance>` is refused with the typed reason
 local URN:
 
 ```go
-urn.ParseUrn("hrn:node:acme.com:mem:loc@other.example")   // ReasonFederationNotSupported
-urn.ParseUrnV2("hrn:user:holger@other.example")           // ReasonFederationNotSupported
-urn.ParseUrn("hrn:mem:a@b:slug")                          // "unknown-type", as before
-urn.ParseUrnV2("hrn:secret:acme.com:app:ops:ke@y")        // "invalid-charset", as before
+urn.ParseUrn("ama:node:acme.com:mem:loc@other.example")   // ReasonFederationNotSupported
+urn.ParseUrnV2("ama:user:holger@other.example")           // ReasonFederationNotSupported
+urn.ParseUrn("ama:mem:a@b:slug")                          // "unknown-type", as before
+urn.ParseUrnV2("ama:secret:acme.com:app:ops:ke@y")        // "invalid-charset", as before
 ```
 
 The URN is the text before the **last** `@` (a v1 URN may carry an `@<handle>`
@@ -185,7 +198,7 @@ The boundary gate refuses the same inputs. `AssertFullyQualifiedUrn`, and
 `SplitNodeUrn` / `SplitEdgeUrn` (which call it), return a `*NotQualifiedError`
 whose `ParseCause` is the federation refusal; `Unwrap` exposes it, so
 `errors.As` reaches the `*ParseError` through the qualification error. A bare
-input (no `hrn:` prefix) is judged as the expected type. The gate also
+input (no `ama:` prefix) is judged as the expected type. The gate also
 refuses, with the same cause, when it would itself accept the text before the
 last `@` for the expected type and the suffix is a dotted hostname, even where
 `ParseUrn` refuses that text (for example `@holger:notes@other.example`). The
@@ -193,7 +206,7 @@ grammar allows one suffix: an input with stacked suffixes is refused with no
 `ParseCause`. A suffix that is not a hostname keeps the answer it had before:
 
 ```go
-err := urn.AssertFullyQualifiedUrn("hrn:node:acme.com:mem:loc@other.example", "node")
+err := urn.AssertFullyQualifiedUrn("ama:node:acme.com:mem:loc@other.example", "node")
 var qe *urn.NotQualifiedError // errors.As(err, &qe) is true
 var pe *urn.ParseError        // errors.As(err, &pe) is true; pe.Reason == ReasonFederationNotSupported
 ```
@@ -205,7 +218,7 @@ input as given, suffix intact (never stripped).
 
 `ValidateOrgSlug` admits dotted and undotted organization names. Both it and
 `ValidateUserHandle` reject 32-hex/cuid-shaped roots (`root-id-shaped`) and the
-reserved root words `hrn`/`urn` (`reserved-word-slug`). New handles remain
+reserved root words `ama`/`urn` (`reserved-word-slug`). New handles remain
 dot-free. Bare-name, lowercase, charset and length checks remain in place.
 
 This is create/rename policy. Generic slug validation, URN parsing and

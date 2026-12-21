@@ -1,7 +1,7 @@
 package urn
 
 // Federation reservation (urn-lib-go#16, the Go twin of urn-lib-js#27;
-// hadron-server#700, cor:urn:010:02).
+// amalit-server#700, cor:urn:010:02).
 //
 // `@` is reserved as the cross-server delimiter: `<urn>@<instance>` names an
 // entity on an off-federation server. Resolving that form is later work, so for
@@ -19,7 +19,7 @@ import (
 // is a DOTTED hostname: two or more labels (`other.example`). The spec names no
 // instance grammar beyond `<urn>@<instance>`; a server is addressed by its
 // domain, and requiring the dot keeps an `@` typed inside a final atom
-// (`hrn:secret:acme.com:app:ops:ke@y`) on its existing charset refusal. Anything
+// (`ama:secret:acme.com:app:ops:ke@y`) on its existing charset refusal. Anything
 // that is not such a hostname keeps the input's original refusal.
 const instanceLabel = `[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?`
 
