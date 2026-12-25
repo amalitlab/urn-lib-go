@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "corpusVersion": 33,
+    "corpusVersion": 34,
     "grammar": "v1-parity",
     "note": [
       "Language-agnostic conformance corpus. Every urn-lib implementation (js, go, ...) MUST run these. Each case: {fn, in:[args], out?:value, throws?:reasonCode}. `out` present = expected return; `throws` present = expected UrnParseError.reason; neither = void call that must not throw. `throwsAny: true` = the call must throw, with the reason deliberately UNPINNED (any error satisfies it; use `throws` when the reason matters). `offendingSegment` = with `throws`, the parse error exposes the offending part of the input, and it equals the value. `throwsQualified: true` = the call must throw the qualification error (not a parse error). `parseCause` = with `throwsQualified`: the qualification error exposes the underlying parse error, and that error's reason code equals the value; when a `throwsQualified` case states no `parseCause`, the qualification error carries no underlying parse error. `onMain` = documentation only, on cases added from v27 on: \"green\" if the case passed on main when it was added, \"red\" if it did not; the expectation itself is the contract. This is the CONTRACT; ported from amalit-server src/lib/urn.ts. Grammar-v2 cases (flat forms, apprun, #data) are present from v4/v5 onward (see below).",
@@ -38,7 +38,8 @@
       "v30 closes a hole in the v28 boundary gate (urn-lib-js#60 / urn-lib-go#41, cor:urn:010:01, cor:urn:010:02): the gate asked only parseUrn about the text before the last `@`, so a reference parseUrn refuses but the gate's own shape check accepts (a two-atom ama:memory or @<handle> ama:mem form, a bare @<handle> or user:<handle>:: owner form) passed as local with the suffix inside its last segment. The gate now ALSO refuses with federation-not-supported when it would itself accept the text before the last `@` for the expected type and the suffix is a dotted hostname; splitNodeUrn and splitEdgeUrn inherit this. parseUrn and parseUrnV2 do not change, a suffix that is not a hostname keeps its answer, and the acme.com::specs@other.example row pins the v1 memory form that was already refused. This supersedes the v28 sentence that only parseUrn's federation verdict counts at the gate. With stacked suffixes the rule applies to the last split, so an even number of trailing hostname suffixes is still accepted as before. Each new case carries onMain as in v27.",
       "v31 refuses stacked suffixes at the boundary gate (cor:urn:010:01 allows one `@<instance>`): assertFullyQualifiedUrn, and so splitNodeUrn and splitEdgeUrn, refuses an input whose text before the last hostname suffix itself ends in a hostname suffix, for any number of suffixes, and with NO parseCause (it is not the federation refusal). The `@<handle>` owner sigil in root position is not a suffix. parseUrn and parseUrnV2 keep the input's original refusal. This supersedes the v30 sentence that an even number of trailing hostname suffixes is accepted. Each new case carries onMain as in v27.",
       "v32 (urn-lib-js#66): the validateUrnType refusal names a type by the prefix a caller writes, on the expected and the received side: a memory is ama:mem: (the parsed type stays `memory`; ama:mem: and ama:memory: inputs report the same), a loc is loc: (no ama:loc: URN exists). Two earlier cases change their out to match; the new cases pin a received memory in both input spellings (the v1 one with its :: form) and an expected loc. Each new case carries onMain.",
-      "v33 renames the canonical scheme from hrn: to ama: (Hadron-to-Amalit rename, Holger 2026-12-20): every emission composes ama:; ama:, the pre-rename hrn: and the legacy urn: are all accepted on input and normalize to ama: (hrn: and urn: both record the legacy-urn-scheme rewrite). Every pre-existing case is rewritten hrn: -> ama: in input and output; new cases mirror each legacy urn: input with hrn:. Reserved roots gain ama and hrn."
+      "v33 renames the canonical scheme from hrn: to ama: (Hadron-to-Amalit rename, Holger 2026-12-20): every emission composes ama:; ama:, the pre-rename hrn: and the legacy urn: are all accepted on input and normalize to ama: (hrn: and urn: both record the legacy-urn-scheme rewrite). Every pre-existing case is rewritten hrn: -> ama: in input and output; new cases mirror each legacy urn: input with hrn:. Reserved roots gain ama and hrn.",
+      "v34 (urn-lib-js#23) pins the colon-free memory slug invariant of cor:urn:010:01 (one colon-free memory slug), with no behaviour change: isValidSlug is false and validateUserSlug throws invalid-charset for the compound-looking slugs `mentor-co:juno` and `mike-personal:plans` (the shape stored by the App-personal-memory mint), and composeUrnV2 refuses them with invalid-charset as a memory slug and as the memory of a node URN. One row records today's answer for the legacy composeNodeUrn, which does not validate the memory half: `acme.com::mentor-co:juno` + `loc` composes `ama:node:acme.com::mentor-co:juno::loc` unchanged. It records the current output and does not endorse it; the library recovers no memory/loc boundary from it. Each new case carries onMain."
     ],
     "source": "amalit-server/src/lib/urn.ts"
   },
@@ -13300,6 +13301,95 @@
       ],
       "throws": "reserved-word-slug",
       "offendingSegment": "AMA"
+    },
+    {
+      "fn": "isValidSlug",
+      "in": [
+        "mentor-co:juno"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "isValidSlug",
+      "in": [
+        "mike-personal:plans"
+      ],
+      "out": false,
+      "onMain": "green"
+    },
+    {
+      "fn": "validateUserSlug",
+      "in": [
+        "mentor-co:juno"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "mentor-co:juno",
+      "onMain": "green"
+    },
+    {
+      "fn": "validateUserSlug",
+      "in": [
+        "mike-personal:plans"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "mike-personal:plans",
+      "onMain": "green"
+    },
+    {
+      "fn": "composeUrnV2",
+      "in": [
+        "mem",
+        "acme.com",
+        "mentor-co:juno"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "mentor-co:juno",
+      "onMain": "green"
+    },
+    {
+      "fn": "composeUrnV2",
+      "in": [
+        "mem",
+        "acme.com",
+        "mike-personal:plans"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "mike-personal:plans",
+      "onMain": "green"
+    },
+    {
+      "fn": "composeUrnV2",
+      "in": [
+        "node",
+        "acme.com",
+        "mentor-co:juno",
+        "loc"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "mentor-co:juno",
+      "onMain": "green"
+    },
+    {
+      "fn": "composeUrnV2",
+      "in": [
+        "node",
+        "acme.com",
+        "mike-personal:plans",
+        "loc"
+      ],
+      "throws": "invalid-charset",
+      "offendingSegment": "mike-personal:plans",
+      "onMain": "green"
+    },
+    {
+      "fn": "composeNodeUrn",
+      "in": [
+        "acme.com::mentor-co:juno",
+        "loc"
+      ],
+      "out": "ama:node:acme.com::mentor-co:juno::loc",
+      "onMain": "green"
     }
   ]
 }
