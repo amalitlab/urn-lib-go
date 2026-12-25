@@ -168,7 +168,7 @@ func jsSpace(r rune) bool {
 }
 
 // refusesNonLowerScheme reports an `ama`, `hrn` or `urn` scheme that is not
-// written in lower case, also after leading white space (#54).
+// written in lower case, also after leading white space (urn-lib-go#54).
 func refusesNonLowerScheme(input string) bool {
 	trimmed := strings.TrimLeftFunc(input, jsSpace)
 	return schemeAnyCaseRe.MatchString(trimmed) && !HasSchemePrefix(trimmed)
@@ -178,7 +178,7 @@ func refusesNonLowerScheme(input string) bool {
 // expectedType. Checks SHAPE, not full canonical grammar.
 func AssertFullyQualifiedUrn(input, expectedType string) error {
 	// A scheme not written in lower case (`AMA:`, `Hrn:`) is refused, never read
-	// as a bare path (#54): the shape rules below would take `AMA:node` for the
+	// as a bare path (urn-lib-go#54): the shape rules below would take `AMA:node` for the
 	// memory. `ama`, `hrn` and `urn` are reserved roots in any case, so no bare
 	// path is lost, and ParseUrn refuses these too. It comes before the
 	// federation check, so `AMA:...@other.example` is refused for the scheme,
