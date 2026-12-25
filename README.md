@@ -219,8 +219,9 @@ The gate also refuses any input that does not start with an ASCII letter, a digi
 cor:urn:010:01), and it trims nothing. White space in front (a space, a tab, a no-break space, a byte-order mark),
 punctuation, any other non-ASCII character and an empty string are all refused, so a lower-case scheme after white
 space and a bare path behind punctuation are refused too. The answer is a `*NotQualifiedError` with no
-`ParseCause`, from `AssertFullyQualifiedUrn` and from `SplitNodeUrn` / `SplitEdgeUrn`. A caller that fed the gate
-padded text must trim it first.
+`ParseCause`, from `AssertFullyQualifiedUrn` and from `SplitNodeUrn` / `SplitEdgeUrn`. Only the front is checked:
+trailing white space is not refused by this rule and stays in the last segment (`loc ` comes back as `loc `). A caller
+that fed the gate text with leading white space must trim it first.
 
 `ParseDisplayUrn` renders a chip and validates nothing: it shows a federated
 input as given, suffix intact (never stripped).
