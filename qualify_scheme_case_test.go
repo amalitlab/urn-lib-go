@@ -3,9 +3,9 @@ package urn
 import "testing"
 
 // Pins for the lower-case-only scheme gate (urn-lib-go#54) that the shared
-// corpus does not carry: what stays accepted, and exactly which characters count
-// as leading white space. The refusals themselves are corpus rows shared with
-// urn-lib-js#74.
+// corpus does not carry: what stays accepted, and that nothing in front of a
+// scheme gets it past the gate. The refusals themselves are corpus rows shared
+// with urn-lib-js#74 and #76.
 
 func TestSchemeGateLeavesLowerCaseAndBarePathsAlone(t *testing.T) {
 	// Each of these is judged by the shape rules as before the gate existed.
@@ -36,25 +36,19 @@ func TestSchemeGateRefusesEveryCaseSpelling(t *testing.T) {
 	}
 }
 
-// The characters the gate trims before looking for a scheme are those of
-// JavaScript's \s, so urn-lib-js and this library refuse the same spellings.
-func TestSchemeGateTrimsWhatJavaScriptTrims(t *testing.T) {
-	const upper = "AMA:node:acme.com:specs:loc"
-	for name, lead := range map[string]string{
+// Since urn-lib-go#56 the gate trims nothing: whatever stands before the scheme,
+// white space in JavaScript's sense or not, is refused by the first-character
+// test, so a lower-case scheme after it is refused too.
+func TestGateRefusesAnythingBeforeAScheme(t *testing.T) {
+	leads := map[string]string{
 		"space": " ", "tab": "\t", "nbsp": "\u00a0", "line separator": "\u2028", "ideographic space": "\u3000", "bom": "\ufeff",
-	} {
-		if !refusesNonLowerScheme(lead + upper) {
-			t.Errorf("%s then an upper-case scheme must be refused", name)
-		}
+		"nel": "\u0085", "mongolian vowel separator": "\u180e", "zero width space": "\u200b",
 	}
-	// Not white space in JavaScript, so the text is a bare path there and here.
-	for name, lead := range map[string]string{"nel": "\u0085", "mongolian vowel separator": "\u180e", "zero width space": "\u200b"} {
-		if refusesNonLowerScheme(lead + upper) {
-			t.Errorf("%s is not white space for the gate; it must not be trimmed", name)
+	for name, lead := range leads {
+		for _, urn := range []string{"AMA:node:acme.com:specs:loc", "ama:node:acme.com:specs:loc"} {
+			if err := AssertFullyQualifiedUrn(lead+urn, "node"); err == nil {
+				t.Errorf("%s then %q must be refused", name, urn)
+			}
 		}
-	}
-	// A lower-case scheme after leading white space is not refused by this gate.
-	if refusesNonLowerScheme(" ama:node:acme.com:specs:loc") {
-		t.Error("a lower-case scheme after white space must not be refused by the case gate")
 	}
 }

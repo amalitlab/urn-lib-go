@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
-	"unicode"
 )
 
 // API-boundary URN qualification (spec 022). Ported verbatim from amalit-server
@@ -161,22 +160,35 @@ var tripleColonRe = regexp.MustCompile(`:{3,}`)
 // refuse; it qualifies nothing.
 var schemeAnyCaseRe = regexp.MustCompile(`(?i)^(?:ama|hrn|urn):`)
 
-// jsSpace reports white space as JavaScript's \s does (urn-lib-js trims the same
-// characters), so both libraries refuse the same spellings.
-func jsSpace(r rune) bool {
-	return (unicode.IsSpace(r) && r != 0x85) || r == 0xFEFF
+// startsAllowed reports that input starts with what a scheme, a root or the
+// legacy `@<handle>` owner may start with (cor:urn:010:01). The set is ASCII, so
+// the first byte answers for the first rune.
+func startsAllowed(input string) bool {
+	if input == "" {
+		return false
+	}
+	c := input[0]
+	return c == '@' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
 }
 
 // refusesNonLowerScheme reports an `ama`, `hrn` or `urn` scheme that is not
-// written in lower case, also after leading white space (urn-lib-go#54).
+// written in lower case (urn-lib-go#54).
 func refusesNonLowerScheme(input string) bool {
-	trimmed := strings.TrimLeftFunc(input, jsSpace)
-	return schemeAnyCaseRe.MatchString(trimmed) && !HasSchemePrefix(trimmed)
+	return schemeAnyCaseRe.MatchString(input) && !HasSchemePrefix(input)
 }
 
 // AssertFullyQualifiedUrn rejects inputs that lack the fully-qualified shape for
 // expectedType. Checks SHAPE, not full canonical grammar.
 func AssertFullyQualifiedUrn(input, expectedType string) error {
+	// Anything else in front (white space, an invisible character, punctuation)
+	// is refused, never read as part of the memory (urn-lib-go#56). A test of the
+	// first character, not a white-space list: a list misses characters and
+	// unicode.IsSpace differs from JavaScript's \s. Like the scheme rule below
+	// it comes before the federation check, so there is no ParseCause.
+	if !startsAllowed(input) {
+		return &NotQualifiedError{OffendingValue: input, ExpectedType: expectedType}
+	}
+
 	// A scheme not written in lower case (`AMA:`, `Hrn:`) is refused, never read
 	// as a bare path (urn-lib-go#54): the shape rules below would take `AMA:node` for the
 	// memory. `ama`, `hrn` and `urn` are reserved roots in any case, so no bare
