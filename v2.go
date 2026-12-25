@@ -59,7 +59,7 @@ type ParsedURNV2 struct {
 	Fragment string `json:"fragment,omitempty"`
 }
 
-// ParsedNodeRevURNV2 is the END-ANCHORED decomposition of a ama:noderev URN.
+// ParsedNodeRevURNV2 is the END-ANCHORED decomposition of an ama:noderev URN.
 type ParsedNodeRevURNV2 struct {
 	Scheme string `json:"scheme"`
 	Type   string `json:"type"`
@@ -291,7 +291,7 @@ type ParsedSecretURNV2 struct {
 	Name    string `json:"name"`
 }
 
-// ParseSecretUrnV2 parses a ama:secret URN (either shape) and reports which
+// ParseSecretUrnV2 parses an ama:secret URN (either shape) and reports which
 // shape it is. Anything ParseUrnV2 refuses is refused; a well-formed URN of
 // another type is refused as ReasonWrongType.
 func ParseSecretUrnV2(input string) (ParsedSecretURNV2, error) {
@@ -411,7 +411,7 @@ func ComposeDataFragmentV2(parentURN string) (string, error) {
 	return CanonicalScheme + ":" + p.Type + ":" + strings.Join(all, ":") + "#data", nil
 }
 
-// ParseNodeRevUrnV2 parses and END-ANCHORED-decomposes a ama:noderev URN (#696).
+// ParseNodeRevUrnV2 parses and END-ANCHORED-decomposes an ama:noderev URN (#696).
 // The LAST atom is the revision id; the FIRST post-root atom is the memory slug;
 // everything between is the variable-length, opaque node loc.
 func ParseNodeRevUrnV2(input string) (ParsedNodeRevURNV2, error) {
