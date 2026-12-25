@@ -213,8 +213,15 @@ var pe *urn.ParseError        // errors.As(err, &pe) is true; pe.Reason == Reaso
 ```
 
 The gate refuses a scheme that is not written in lower case (`AMA:`, `Hrn:`), as `ParseUrn` does. It never
-reads one as a bare path. The refusal also holds after leading white space and with an `@<instance>` suffix, and
-it carries no `ParseCause`.
+reads one as a bare path. The refusal also holds with an `@<instance>` suffix, and it carries no `ParseCause`.
+
+The gate also refuses any input that does not start with an ASCII letter, a digit or `@` (urn-lib-go#56,
+cor:urn:010:01), and it trims nothing. White space in front (a space, a tab, a no-break space, a byte-order mark),
+punctuation, any other non-ASCII character and an empty string are all refused, so a lower-case scheme after white
+space and a bare path behind punctuation are refused too. The answer is a `*NotQualifiedError` with no
+`ParseCause`, from `AssertFullyQualifiedUrn` and from `SplitNodeUrn` / `SplitEdgeUrn`. Only the front is checked:
+trailing white space is not refused by this rule and stays in the last segment (`loc ` comes back as `loc `). A caller
+that fed the gate text with leading white space must trim it first.
 
 `ParseDisplayUrn` renders a chip and validates nothing: it shows a federated
 input as given, suffix intact (never stripped).
