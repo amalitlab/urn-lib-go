@@ -12,8 +12,9 @@ amalit-server / portal / docs / cli (amalit-server#239, #693).
 
 New URNs are always emitted with the `ama:` scheme. For input, `ama:`, the
 pre-rename `hrn:` (Hadron Resource Name) and the legacy `urn:` are all accepted
-forever and normalize to `ama:`. `ama`, `hrn` and `urn` are reserved root words (an org or user
-already named `ama` or `hrn` is refused from this release on; check before adopting).
+forever and normalize to `ama:`. `ama`, `hrn` and `urn` are reserved root words (`hrn` and `urn`
+already were; `ama` joins them). An existing org or handle named `ama` stays readable but cannot be
+created or renamed: parsing is lenient, creating is strict. Check before adopting.
 
 `IsFlatV2` and `IsParserCanonical` answer true only for the canonical `ama:` spelling, so an
 `hrn:` or `urn:` input is false by design (it parses, but it does not round-trip).
@@ -126,7 +127,7 @@ registry does not include `appkey`, so it returns `unknown-type`.
 `ama:aiconf:<root>:<owner-kind>[:<owner-slug>]:<name>`: the kind word after the
 root decides the arity. `org` takes exactly two segments (`ama:aiconf:acme.com:org:default`),
 `app` and `agent` exactly three (`ama:aiconf:acme.com:app:mealplan:default`); any
-other kind word is refused as `invalid-segment-shape`, including `server`, because a
+other kind word is refused as `invalid-segment-shape`, including `server`, because an
 AmalitServer owner has no URN form. Under the reserved roots `server` and `platform`
 the type takes exactly one part, the name (`ama:aiconf:server:default`). Build one
 with `ComposeUrnV2("aiconf", root, ...)`; a name ending in `-` or `_` is refused as an

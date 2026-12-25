@@ -224,7 +224,7 @@ func needsCat3(typ string, segments []string) bool {
 // equivalent to it. A v2-emitted URN of one of these types is delegated to
 // ParseUrnV2 and mapped into the ParsedURN shape (mem->memory, #697 emission
 // flip). v2-ONLY types (apprun, noderev, appkey, ...) are absent on purpose —
-// they never existed in the v1 parser surface, so a ama:apprun:... input keeps
+// they never existed in the v1 parser surface, so an ama:apprun:... input keeps
 // its v1 unknown-type error rather than gaining a partial parse here.
 var v2ToV1Type = map[string]string{
 	"mem": "memory", "org": "org", "user": "user", "agent": "agent", "app": "app",
@@ -302,6 +302,8 @@ func tryParseFlatV2(input string) (ParsedURN, bool) {
 	}
 
 	parserRewrites := []string{}
+	// The tag also marks `hrn:` input, on purpose: the name is historical (it began with `urn:`), but the contract with consumers
+	// is "the scheme was rewritten to the canonical one", whichever pre-rename or legacy word the input carried. urn-lib-js tags the same. The other site is parseUrnV1, below.
 	if strings.HasPrefix(input, LegacyScheme+":") || strings.HasPrefix(input, PreRenameScheme+":") {
 		parserRewrites = append(parserRewrites, "legacy-urn-scheme")
 	}
@@ -400,6 +402,8 @@ func parseUrnV1(input string) (ParsedURN, error) {
 	if m == nil {
 		return ParsedURN{}, &ParseError{Input: input, Reason: ReasonMalformedGrammar}
 	}
+	// `legacy-urn-scheme` is recorded for `hrn:` input as well as `urn:` on purpose (the same tag is recorded in tryParseFlatV2):
+	// the tag means "the scheme was rewritten to the canonical one", whichever pre-rename or legacy word it carried.
 	legacySchemeUsed := m[1] != CanonicalScheme
 	typ := m[2]
 	if !urnTypeSet[typ] {
