@@ -375,6 +375,88 @@ func SplitNodeUrn(input string) (NodeLikeURNParts, error) {
 	return splitNodeLikeUrn(input, "node")
 }
 
+// memoryMarkerTakesValue is the five registry role markers SplitMemoryUrn reads,
+// and whether each takes a value (urn-lib-js#12). `anon` is a reserved prefix but
+// not one of the five: it reads as ordinary path.
+var memoryMarkerTakesValue = map[string]bool{
+	"priv": true, "app-user": true, "group-mem": true, "system": false, "app-mem": false,
+}
+
+// MemoryURNParts is the decomposition of a memory URN. Grammar-normalized: the
+// v1 `::` spelling and its flat v2 spelling return the same parts
+// (cor:urn:010:04).
+type MemoryURNParts struct {
+	// MemoryURN is the bare memory URN, flat and colon-joined: <root>:<atom>...
+	MemoryURN string `json:"memoryUrn"`
+	// Container holds the atoms before the role marker; every atom of the path
+	// when there is no marker.
+	Container []string `json:"container"`
+	// Marker is one of priv, app-user, group-mem, system, app-mem. Omitted when
+	// the path has none.
+	Marker string `json:"marker,omitempty"`
+	// Value is the marker's value: the id of priv and app-user, the slug of
+	// group-mem. Omitted for system, app-mem and when there is no marker.
+	Value string `json:"value,omitempty"`
+	// Trailing holds the atoms after the marker and its value; empty (never nil)
+	// when there are none.
+	Trailing []string `json:"trailing"`
+}
+
+// SplitMemoryUrn splits a fully-qualified memory URN into its container path,
+// role marker and the marker's value (urn-lib-js#12, urn-lib-go#51).
+// Self-validating (AssertFullyQualifiedUrn(input, "memory")), and a `#`
+// fragment is refused.
+//
+// v1 spells a valued marker as ONE `::` segment with an internal `:`
+// (mm.org::app1::ag1::app-user:sb) and v2 spells every atom separately, so
+// ParsedURN.PathSegments differs between the two. Here both are flattened to
+// atoms first. The marker is the first atom after the root that is one of the
+// five registry markers (a slug cannot be a marker word, so no container atom
+// is mistaken for one). priv, app-user and group-mem take the next atom as their
+// value; system and app-mem take none. A valued marker with nothing after it is
+// still a marker, with no Value (never refused). An atom that is not one of the
+// five is ordinary path, never an error (memory URNs are variable-length,
+// cor:urn:010:04), so a misspelt marker reads as path and `anon` does too.
+func SplitMemoryUrn(input string) (MemoryURNParts, error) {
+	// A memory has no fragment and `#` is outside the atom charset, so
+	// `priv:u1#data` would otherwise ride into the value. ParseUrn refuses it
+	// too (fragment-unsupported). The refusal here is the qualification error
+	// with NO ParseCause, as the node and edge decomposers give a fragment they
+	// do not accept.
+	if strings.Contains(input, "#") {
+		return MemoryURNParts{}, &NotQualifiedError{OffendingValue: input, ExpectedType: "memory"}
+	}
+	if err := AssertFullyQualifiedUrn(input, "memory"); err != nil {
+		return MemoryURNParts{}, err
+	}
+	path := input
+	if m := qualPrefixStripRe.FindStringSubmatch(input); m != nil {
+		path = m[1]
+	}
+	atoms := strings.Split(strings.ReplaceAll(path, "::", ":"), ":")
+
+	out := MemoryURNParts{MemoryURN: strings.Join(atoms, ":"), Container: atoms, Trailing: []string{}}
+	at := -1
+	for i := 1; i < len(atoms); i++ {
+		if _, ok := memoryMarkerTakesValue[atoms[i]]; ok {
+			at = i
+			break
+		}
+	}
+	if at == -1 {
+		return out, nil
+	}
+	out.Container = atoms[:at]
+	out.Marker = atoms[at]
+	next := at + 1
+	if memoryMarkerTakesValue[out.Marker] && next < len(atoms) {
+		out.Value = atoms[next]
+		next++
+	}
+	out.Trailing = atoms[next:]
+	return out, nil
+}
+
 // SplitEdgeUrn splits a fully-qualified edge URN into its memory URN and loc
 // (urn-lib-js#12). Same shape as SplitNodeUrn — the edge loc is an OPAQUE
 // terminal and is never re-split into source:target.
