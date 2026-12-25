@@ -212,6 +212,10 @@ var qe *urn.NotQualifiedError // errors.As(err, &qe) is true
 var pe *urn.ParseError        // errors.As(err, &pe) is true; pe.Reason == ReasonFederationNotSupported
 ```
 
+The gate refuses a scheme that is not written in lower case (`AMA:`, `Hrn:`), as `ParseUrn` does,
+also after leading white space and also with an `@<instance>` suffix (no `ParseCause`); it never reads one as a
+bare path.
+
 `ParseDisplayUrn` renders a chip and validates nothing: it shows a federated
 input as given, suffix intact (never stripped).
 

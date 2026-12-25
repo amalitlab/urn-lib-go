@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode"
 )
 
 // API-boundary URN qualification (spec 022). Ported verbatim from amalit-server
@@ -156,9 +157,37 @@ var qualPrefixRe = regexp.MustCompile(`^(?:ama|hrn|urn):([a-z][a-z0-9-]*):(.+)$`
 var qualPrefixStripRe = regexp.MustCompile(`^(?:ama|hrn|urn):[a-z][a-z0-9-]*:(.+)$`)
 var tripleColonRe = regexp.MustCompile(`:{3,}`)
 
+// schemeAnyCaseRe finds a scheme word in any case. It only finds a scheme to
+// refuse; it qualifies nothing.
+var schemeAnyCaseRe = regexp.MustCompile(`(?i)^(?:ama|hrn|urn):`)
+
+// jsSpace reports white space as JavaScript's \s does (urn-lib-js trims the same
+// characters), so both libraries refuse the same spellings.
+func jsSpace(r rune) bool {
+	return (unicode.IsSpace(r) && r != 0x85) || r == 0xFEFF
+}
+
+// refusesNonLowerScheme reports an `ama`, `hrn` or `urn` scheme that is not
+// written in lower case, also after leading white space (#54).
+func refusesNonLowerScheme(input string) bool {
+	trimmed := strings.TrimLeftFunc(input, jsSpace)
+	return schemeAnyCaseRe.MatchString(trimmed) && !HasSchemePrefix(trimmed)
+}
+
 // AssertFullyQualifiedUrn rejects inputs that lack the fully-qualified shape for
 // expectedType. Checks SHAPE, not full canonical grammar.
 func AssertFullyQualifiedUrn(input, expectedType string) error {
+	// A scheme not written in lower case (`AMA:`, `Hrn:`) is refused, never read
+	// as a bare path (#54): the shape rules below would take `AMA:node` for the
+	// memory. `ama`, `hrn` and `urn` are reserved roots in any case, so no bare
+	// path is lost, and ParseUrn refuses these too. It comes before the
+	// federation check, so `AMA:...@other.example` is refused for the scheme,
+	// with no ParseCause. Do not fold this into qualPrefixRe with (?i): that
+	// would accept them.
+	if refusesNonLowerScheme(input) {
+		return &NotQualifiedError{OffendingValue: input, ExpectedType: expectedType}
+	}
+
 	// `<urn>@<instance>` (#16): the shape check below never looks at the atom
 	// charset, so on its own it would pass a federated URN as local (and the
 	// decomposers would report `loc@other.example` as the loc). Refuse it here,
