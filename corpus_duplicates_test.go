@@ -18,8 +18,8 @@ func TestCorpusHasNoDuplicateCases(t *testing.T) {
 	}
 	var corpus struct {
 		Cases []struct {
-			Fn string   `json:"fn"`
-			In []string `json:"in"`
+			Fn string            `json:"fn"`
+			In []json.RawMessage `json:"in"`
 		} `json:"cases"`
 	}
 	if err := json.Unmarshal(data, &corpus); err != nil {
@@ -27,8 +27,11 @@ func TestCorpusHasNoDuplicateCases(t *testing.T) {
 	}
 	seen := map[string]int{}
 	for i, c := range corpus.Cases {
-		key, _ := json.Marshal(c.In)
-		k := c.Fn + " " + string(key)
+		args := make([]string, len(c.In))
+		for j, a := range c.In {
+			args[j] = string(a)
+		}
+		k := c.Fn + " [" + strings.Join(args, ",") + "]"
 		if first, ok := seen[k]; ok {
 			t.Errorf("case %d repeats case %d: %s", i, first, strings.TrimSpace(k))
 			continue

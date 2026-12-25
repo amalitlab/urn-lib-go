@@ -13,7 +13,7 @@ amalit-server / portal / docs / cli (amalit-server#239, #693).
 New URNs are always emitted with the `ama:` scheme. For input, `ama:`, the
 pre-rename `hrn:` (Hadron Resource Name) and the legacy `urn:` are all accepted
 forever and normalize to `ama:`. `ama`, `hrn` and `urn` are reserved root words (`hrn` and `urn`
-already were; `ama` joins them). An existing org or handle named `ama` stays readable but cannot be
+were reserved before the rename; `ama` was added by it). An existing org or handle named `ama` stays readable but cannot be
 created or renamed: parsing is lenient, creating is strict. Check before adopting.
 
 `IsFlatV2` and `IsParserCanonical` answer true only for the canonical `ama:` spelling, so an
