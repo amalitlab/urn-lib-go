@@ -227,6 +227,13 @@ After the `@<handle>` sigil comes an ASCII letter or digit, in bare input and af
 cor:urn:010:01). A space, an invisible character, a second `@`, any other character or nothing at all there is
 refused the same way, with no `ParseCause`. A handle in upper case is still accepted.
 
+`SplitMemoryUrn` splits a fully-qualified memory URN into `MemoryURN` (flat, colon-joined), `Container` (the atoms
+before a role marker; every atom when there is none), `Marker` and `Value`, and `Trailing`. The marker is the first
+atom after the root that is one of `priv`, `app-user`, `group-mem` (each takes a value) or `system`, `app-mem` (none);
+any other atom, `anon` included, is ordinary path and is never refused. A v1 `::` URN and its flat v2 spelling return
+the same parts, and a `#` fragment is refused with no `ParseCause`, as `ParseUrn` refuses it. Companion of
+urn-lib-js's `splitMemoryUrn`: both run the same corpus rows.
+
 `ParseDisplayUrn` renders a chip and validates nothing: it shows a federated
 input as given, suffix intact (never stripped).
 

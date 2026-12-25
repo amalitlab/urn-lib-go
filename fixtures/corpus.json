@@ -40,7 +40,7 @@
       "v32 (urn-lib-js#66): the validateUrnType refusal names a type by the prefix a caller writes, on the expected and the received side: a memory is ama:mem: (the parsed type stays `memory`; ama:mem: and ama:memory: inputs report the same), a loc is loc: (no ama:loc: URN exists). Two earlier cases change their out to match; the new cases pin a received memory in both input spellings (the v1 one with its :: form) and an expected loc. Each new case carries onMain.",
       "v33 renames the canonical scheme from hrn: to ama: (Hadron-to-Amalit rename, Holger 2026-12-20): every emission composes ama:; ama:, the pre-rename hrn: and the legacy urn: are all accepted on input and normalize to ama: (hrn: and urn: both record the legacy-urn-scheme rewrite). Every pre-existing case is rewritten hrn: -> ama: in input and output; new cases mirror each legacy urn: input with hrn:. Reserved roots gain ama (hrn and urn have been reserved since v18). The notes for v4..v18 above describe each version as it was (hrn:, hadron-server#N); this note is the one that describes the rename.",
       "v34 (urn-lib-js#23) pins the colon-free memory slug invariant of cor:urn:010:01 (one colon-free memory slug), with no behaviour change: isValidSlug is false and validateUserSlug throws invalid-charset for the compound-looking slugs `mentor-co:juno` and `mike-personal:plans` (the shape stored by the App-personal-memory mint), and composeUrnV2 refuses them with invalid-charset as a memory slug and as the memory of a node URN. One row records today's answer for the legacy composeNodeUrn, which does not validate the memory half: `acme.com::mentor-co:juno` + `loc` composes `ama:node:acme.com::mentor-co:juno::loc` unchanged. It records the current output and does not endorse it; the library recovers no memory/loc boundary from it. Each new case carries onMain.",
-      "v35 (urn-lib-js#12): splitMemoryUrn, the memory accessor, and its corpus rows are not carried here yet: they wait for urn-lib-go#51. This library takes the version number so the two corpora number their rows alike.",
+      "v35 (urn-lib-js#12): splitMemoryUrn, the memory accessor. It returns the grammar-normalized parts of a fully-qualified memory URN: memoryUrn (flat, colon-joined), container (the atoms before a role marker; every atom when there is none), marker and value when one of the five registry role markers (priv, app-user, group-mem take a value; system, app-mem take none) is present, and trailing (the atoms after the marker and its value; always present, [] when none). A v1 `::` URN and its flat v2 spelling return the same parts. The marker is the first atom after the root that is one of the five; an atom that is not one is ordinary path and is never refused (cor:urn:010:04: memory URNs are variable-length), so a misspelt marker reads as path, and `anon`, a reserved prefix but not one of the five, is ordinary path too. The boundary gate still applies (throwsQualified). `marker` and `value` are omitted, not null, when absent. Each new case carries onMain as in v27. Fix head (local and blind findings): a `#` fragment is refused (throwsQualified, no parseCause), as parseUrn refuses it (`fragment-unsupported`); a valued marker with nothing after it (`...:priv`) is pinned as a marker with no value; also pinned: a marker word as the second atom of a path that is itself the root (`ama:mem:priv:x`, no marker) and after the root (`mm.org:system:x`, marker system), in value and in trailing position, the `ama:memory:` spelling, and prototype-named atoms. Also: the empty string, a federation suffix (parseCause federation-not-supported) and stacked suffixes (no cause) are refused as the gate refuses them.",
       "v36 (urn-lib-js#74): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses an `ama`, `hrn` or `urn` scheme that is not written in lower case, with no `parseCause`, also with `@<instance>` after it or white space before it. It was judged as a bare path and accepted before (cor:urn:010:02; parseUrn already refuses it). The lower-case spellings and bare paths are unchanged.",
       "v37 (urn-lib-js#77): follow-ups from #75's review, no behaviour change: the raw U+FEFF input of v36 is written `\\ufeff` (a test fails if the file holds a raw one, so an editor cannot strip it into a plain case); the leading-white-space, mid-word case (`aMA:`, `hRn:`, `uRn:`), mixed-case type word, `::` and `#data` refusals (the `#data` row for each of the four functions) now run through every gate function (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn), not only splitNodeUrn. Leading white space is anything JavaScript's `\\s` counts: U+FEFF, U+00A0, U+2003 and U+2028 are in the rows, and a port whose white-space class differs (Go's unicode.IsSpace and TrimSpace do not count U+FEFF; RE2 `\\s` is ASCII only) must still refuse them. Each new case carries onMain as in v27.",
       "v38 (urn-lib-js#76): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses any input, prefixed or bare, whose first character is not an ASCII letter, an ASCII digit or `@` (the legacy `@<handle>` owner), with no `parseCause`, before the federation check (cor:urn:010:01). Leading white space or an invisible character was read into the memory. It is a first-character test, not a white-space list, so a port needs no Unicode class for it. Trailing and inner white space are unchanged. Rows with `@<instance>` after such an input pin that this test comes before the federation check. Each new case carries onMain as in v27.",
@@ -13375,6 +13375,720 @@
       "onMain": "green"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::priv:u1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv:u1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::app-user:sb"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-user:sb",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-user",
+        "value": "sb",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:app-user:sb"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-user:sb",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-user",
+        "value": "sb",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::group-mem:team-a"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:group-mem:team-a",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "group-mem",
+        "value": "team-a",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:group-mem:team-a"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:group-mem:team-a",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "group-mem",
+        "value": "team-a",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::system"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:system",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "system",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:system"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:system",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "system",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::app-mem"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-mem",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-mem",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:app-mem"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-mem",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-mem",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "hrn:mem:mm.org::app1::ag1::priv:u1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "urn:mem:mm.org:app1:ag1:priv:u1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "mm.org::app1::ag1::app-user:sb"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-user:sb",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-user",
+        "value": "sb",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1",
+        "container": [
+          "mm.org",
+          "app1"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1",
+        "container": [
+          "mm.org",
+          "app1"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::priv:u1:extra"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1:extra",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": [
+          "extra"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv:u1:extra"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1:extra",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": [
+          "extra"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:newclass:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:newclass:x",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1",
+          "newclass",
+          "x"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::newclass:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:newclass:x",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1",
+          "newclass",
+          "x"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:system:extra"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:system:extra",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "system",
+        "trailing": [
+          "extra"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:anon:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:anon:x",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1",
+          "anon",
+          "x"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "mm.org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:node:mm.org:app1:loc"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::priv"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:app-user"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-user",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-user",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::app-user"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:app-user",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "app-user",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:group-mem"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:group-mem",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "group-mem",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::group-mem"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:group-mem",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "group-mem",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:priv:x"
+      ],
+      "out": {
+        "memoryUrn": "priv:x",
+        "container": [
+          "priv",
+          "x"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:mm.org::app1::ag1::priv:u1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:mm.org:app1"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1",
+        "container": [
+          "mm.org",
+          "app1"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv:system"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:system",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "system",
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv:u1:system"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:ag1:priv:u1:system",
+        "container": [
+          "mm.org",
+          "app1",
+          "ag1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": [
+          "system"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:constructor:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:constructor:x",
+        "container": [
+          "mm.org",
+          "app1",
+          "constructor",
+          "x"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:__proto__:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:__proto__:x",
+        "container": [
+          "mm.org",
+          "app1",
+          "__proto__",
+          "x"
+        ],
+        "trailing": []
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv:u1#data"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1#data"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:system#data"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org::app1::ag1::priv:u1#data"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:system:x"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:system:x",
+        "container": [
+          "mm.org"
+        ],
+        "marker": "system",
+        "trailing": [
+          "x"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:priv:u1:system:y"
+      ],
+      "out": {
+        "memoryUrn": "mm.org:app1:priv:u1:system:y",
+        "container": [
+          "mm.org",
+          "app1"
+        ],
+        "marker": "priv",
+        "value": "u1",
+        "trailing": [
+          "system",
+          "y"
+        ]
+      },
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        ""
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1@other.example"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1:ag1:priv:u1@other.example"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:mm.org:app1@a.example@b.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "AMA:org:acme.com",
@@ -13458,6 +14172,14 @@
       "fn": "splitEdgeUrn",
       "in": [
         "AMA:edge:acme.com:specs:intro:next"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "AMA:mem:acme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -13559,6 +14281,14 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "Ama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "Ama:node:acme.com:specs:cor:urn@other.example"
@@ -13650,6 +14380,14 @@
       "fn": "splitEdgeUrn",
       "in": [
         "HRN:edge:acme.com:specs:intro:next"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "HRN:mem:acme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -13751,6 +14489,14 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "Hrn:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "Hrn:node:acme.com:specs:cor:urn@other.example"
@@ -13847,6 +14593,14 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "URN:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "URN:node:acme.com:specs:cor:urn@other.example"
@@ -13938,6 +14692,14 @@
       "fn": "splitEdgeUrn",
       "in": [
         "Urn:edge:acme.com:specs:intro:next"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "Urn:mem:acme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -14042,6 +14804,14 @@
       "onMain": "green"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        " AMA:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "\tHrn:node:acme.com:specs:cor:urn",
@@ -14077,6 +14847,14 @@
       "onMain": "green"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\tHrn:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "\ufeffURN:node:acme.com:specs:cor:urn",
@@ -14107,6 +14885,14 @@
       "in": [
         "\ufeffURN:mem:acme.com:specs",
         "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\ufeffURN:mem:acme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "green"
@@ -14155,6 +14941,14 @@
       "onMain": "green"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u00a0AMA:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "\u2003Hrn:node:acme.com:specs:cor:urn",
@@ -14193,6 +14987,14 @@
       "in": [
         "\u2003Hrn:mem:acme.com:specs",
         "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u2003Hrn:mem:acme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "green"
@@ -14241,6 +15043,14 @@
       "onMain": "green"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u2028URN:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "aMA:node:acme.com:specs:cor:urn",
@@ -14279,6 +15089,14 @@
       "in": [
         "aMA:mem:acme.com:specs",
         "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "aMA:mem:acme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "green"
@@ -14327,6 +15145,14 @@
       "onMain": "green"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "hRn:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "uRn:node:acme.com:specs:cor:urn",
@@ -14370,6 +15196,14 @@
       "onMain": "green"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "uRn:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "AMA:Node:acme.com:specs:cor:urn",
@@ -14400,6 +15234,14 @@
       "in": [
         "AMA:Mem:acme.com:specs",
         "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "AMA:Mem:acme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "green"
@@ -14440,6 +15282,14 @@
       "onMain": "green"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "AMA:mem:acme.com::specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "AMA:node:acme.com:specs:cor:urn#data",
@@ -14470,6 +15320,14 @@
       "fn": "splitEdgeUrn",
       "in": [
         "AMA:edge:acme.com:specs:intro:next#data"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "AMA:mem:acme.com:specs#data"
       ],
       "throwsQualified": true,
       "onMain": "green"
@@ -14651,6 +15509,22 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        " ama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        " acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "\tama:org:acme.com",
@@ -14822,6 +15696,22 @@
       "fn": "splitEdgeUrn",
       "in": [
         "\tacme.com:specs:intro:next"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\tama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\tacme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -15003,6 +15893,22 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\nama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\nacme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "\u00a0ama:org:acme.com",
@@ -15174,6 +16080,22 @@
       "fn": "splitEdgeUrn",
       "in": [
         "\u00a0acme.com:specs:intro:next"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u00a0ama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u00a0acme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -15355,6 +16277,22 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u2028ama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u2028acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "\ufeffama:org:acme.com",
@@ -15526,6 +16464,22 @@
       "fn": "splitEdgeUrn",
       "in": [
         "\ufeffacme.com:specs:intro:next"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\ufeffama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\ufeffacme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -15707,6 +16661,22 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u0085ama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u0085acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "\u200bama:org:acme.com",
@@ -15878,6 +16848,22 @@
       "fn": "splitEdgeUrn",
       "in": [
         "\u200bacme.com:specs:intro:next"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u200bama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u200bacme.com:specs"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -16059,6 +17045,22 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u0000ama:mem:acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u0000acme.com:specs"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "-ama:node:acme.com:specs:cor:urn"
@@ -16221,6 +17223,21 @@
       "out": {
         "memoryUrn": "@holger:notes",
         "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@holger:notes"
+      ],
+      "out": {
+        "memoryUrn": "@holger:notes",
+        "container": [
+          "@holger",
+          "notes"
+        ],
+        "trailing": []
       },
       "onMain": "green"
     },
@@ -16475,6 +17492,22 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        " ama:mem:acme.com:specs@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        " acme.com:specs@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "\u200bama:org:acme.com@other.example",
@@ -16651,6 +17684,22 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u200bama:mem:acme.com:specs@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "\u200bacme.com:specs@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "@\u200bholger",
@@ -16768,6 +17817,38 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@\u200bholger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@\u200bholger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@\u200bholger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:@\u200bholger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "@\u200bholger:notes:x"
@@ -16860,6 +17941,14 @@
       "fn": "splitEdgeUrn",
       "in": [
         "@\u200bholger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@\u200bholger:notes@other.example"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -16982,6 +18071,38 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@ holger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@ holger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@ holger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:@ holger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "@ holger:notes:x"
@@ -17074,6 +18195,14 @@
       "fn": "splitEdgeUrn",
       "in": [
         "@ holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@ holger:notes@other.example"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -17196,6 +18325,38 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@-holger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@-holger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@-holger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:@-holger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "@-holger:notes:x"
@@ -17288,6 +18449,14 @@
       "fn": "splitEdgeUrn",
       "in": [
         "@-holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@-holger:notes@other.example"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -17410,6 +18579,38 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@@holger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@@holger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@@holger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:@@holger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "@@holger:notes:x"
@@ -17502,6 +18703,14 @@
       "fn": "splitEdgeUrn",
       "in": [
         "@@holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@@holger:notes@other.example"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -17624,6 +18833,38 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@\u00e9holger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@\u00e9holger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@\u00e9holger:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:@\u00e9holger::notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "@\u00e9holger:notes:x"
@@ -17721,6 +18962,14 @@
       "onMain": "red"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@\u00e9holger:notes@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
       "fn": "assertFullyQualifiedUrn",
       "in": [
         "@",
@@ -17761,6 +19010,22 @@
       "in": [
         "@::notes",
         "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@:notes"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@:notes"
       ],
       "throwsQualified": true,
       "onMain": "red"
@@ -17835,6 +19100,36 @@
         "ama:node:@holger::notes::x",
         "node"
       ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@holger::notes"
+      ],
+      "out": {
+        "memoryUrn": "@holger:notes",
+        "container": [
+          "@holger",
+          "notes"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@holger:notes"
+      ],
+      "out": {
+        "memoryUrn": "@holger:notes",
+        "container": [
+          "@holger",
+          "notes"
+        ],
+        "trailing": []
+      },
       "onMain": "green"
     },
     {
@@ -17916,6 +19211,51 @@
         "ama:node:@Holger::notes::x",
         "node"
       ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@Holger:notes"
+      ],
+      "out": {
+        "memoryUrn": "@Holger:notes",
+        "container": [
+          "@Holger",
+          "notes"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@Holger::notes"
+      ],
+      "out": {
+        "memoryUrn": "@Holger:notes",
+        "container": [
+          "@Holger",
+          "notes"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@Holger:notes"
+      ],
+      "out": {
+        "memoryUrn": "@Holger:notes",
+        "container": [
+          "@Holger",
+          "notes"
+        ],
+        "trailing": []
+      },
       "onMain": "green"
     },
     {
@@ -18022,6 +19362,51 @@
       "onMain": "green"
     },
     {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@amanda:notes"
+      ],
+      "out": {
+        "memoryUrn": "@amanda:notes",
+        "container": [
+          "@amanda",
+          "notes"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@amanda::notes"
+      ],
+      "out": {
+        "memoryUrn": "@amanda:notes",
+        "container": [
+          "@amanda",
+          "notes"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@amanda:notes"
+      ],
+      "out": {
+        "memoryUrn": "@amanda:notes",
+        "container": [
+          "@amanda",
+          "notes"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
       "fn": "splitNodeUrn",
       "in": [
         "@amanda:notes:x"
@@ -18122,6 +19507,51 @@
         "ama:node:@9holger::notes::x",
         "node"
       ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@9holger:notes"
+      ],
+      "out": {
+        "memoryUrn": "@9holger:notes",
+        "container": [
+          "@9holger",
+          "notes"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@9holger::notes"
+      ],
+      "out": {
+        "memoryUrn": "@9holger:notes",
+        "container": [
+          "@9holger",
+          "notes"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:mem:@9holger:notes"
+      ],
+      "out": {
+        "memoryUrn": "@9holger:notes",
+        "container": [
+          "@9holger",
+          "notes"
+        ],
+        "trailing": []
+      },
       "onMain": "green"
     },
     {
