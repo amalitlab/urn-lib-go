@@ -223,6 +223,10 @@ space and a bare path behind punctuation are refused too. The answer is a `*NotQ
 trailing white space is not refused by this rule and stays in the last segment (`loc ` comes back as `loc `). A caller
 that fed the gate text with leading white space must trim it first.
 
+After the `@<handle>` sigil comes an ASCII letter or digit, in bare input and after a type prefix (urn-lib-go#58,
+cor:urn:010:01). A space, an invisible character, a second `@`, any other character or nothing at all there is
+refused the same way, with no `ParseCause`. A handle in upper case is still accepted.
+
 `ParseDisplayUrn` renders a chip and validates nothing: it shows a federated
 input as given, suffix intact (never stripped).
 

@@ -160,15 +160,31 @@ var tripleColonRe = regexp.MustCompile(`:{3,}`)
 // refuse; it qualifies nothing.
 var schemeAnyCaseRe = regexp.MustCompile(`(?i)^(?:ama|hrn|urn):`)
 
-// startsAllowed reports that input starts with what a scheme, a root or the
-// legacy `@<handle>` owner may start with (cor:urn:010:01). The set is ASCII, so
-// the first byte answers for the first rune.
-func startsAllowed(input string) bool {
+// ownerSigilRe finds the `@<handle>` owner sigil where a root stands: at the
+// start of bare input, or right after a type prefix.
+var ownerSigilRe = regexp.MustCompile(`^(?:(?:ama|hrn|urn):[a-z][a-z0-9-]*:)?@`)
+
+// refusesOwnerSigil reports an `@` owner sigil that is not followed by an ASCII
+// letter or digit, what a handle begins with (cor:urn:010:01; urn-lib-go#58).
+func refusesOwnerSigil(input string) bool {
+	sigil := ownerSigilRe.FindString(input)
+	return sigil != "" && !startsAlnum(input[len(sigil):])
+}
+
+// startsAlnum reports that input starts with an ASCII letter or digit. The set
+// is ASCII, so the first byte answers for the first rune.
+func startsAlnum(input string) bool {
 	if input == "" {
 		return false
 	}
 	c := input[0]
-	return c == '@' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+}
+
+// startsAllowed reports that input starts with what a scheme, a root or the
+// legacy `@<handle>` owner may start with (cor:urn:010:01).
+func startsAllowed(input string) bool {
+	return startsAlnum(input) || (input != "" && input[0] == '@')
 }
 
 // refusesNonLowerScheme reports an `ama`, `hrn` or `urn` scheme that is not
@@ -197,6 +213,13 @@ func AssertFullyQualifiedUrn(input, expectedType string) error {
 	// with no ParseCause. Do not fold this into qualPrefixRe with (?i): that
 	// would accept them.
 	if refusesNonLowerScheme(input) {
+		return &NotQualifiedError{OffendingValue: input, ExpectedType: expectedType}
+	}
+
+	// After the `@` sigil comes the handle: a space, an invisible character or a
+	// second `@` there was read as part of it (urn-lib-go#58). No ParseCause, and
+	// before the federation check, like the two rules above.
+	if refusesOwnerSigil(input) {
 		return &NotQualifiedError{OffendingValue: input, ExpectedType: expectedType}
 	}
 
