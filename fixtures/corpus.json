@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "corpusVersion": 38,
+    "corpusVersion": 39,
     "grammar": "v1-parity",
     "note": [
       "Language-agnostic conformance corpus. Every urn-lib implementation (js, go, ...) MUST run these. Each case: {fn, in:[args], out?:value, throws?:reasonCode}. `out` present = expected return; `throws` present = expected UrnParseError.reason; neither = void call that must not throw. `throwsAny: true` = the call must throw, with the reason deliberately UNPINNED (any error satisfies it; use `throws` when the reason matters). `offendingSegment` = with `throws`, the parse error exposes the offending part of the input, and it equals the value. `throwsQualified: true` = the call must throw the qualification error (not a parse error). `parseCause` = with `throwsQualified`: the qualification error exposes the underlying parse error, and that error's reason code equals the value; when a `throwsQualified` case states no `parseCause`, the qualification error carries no underlying parse error. `onMain` = documentation only, on cases added from v27 on: \"green\" if the case passed on main when it was added, \"red\" if it did not; the expectation itself is the contract. This is the CONTRACT; ported from amalit-server src/lib/urn.ts. Grammar-v2 cases (flat forms, apprun, #data) are present from v4/v5 onward (see below).",
@@ -43,7 +43,8 @@
       "v35 (urn-lib-js#12): splitMemoryUrn, the memory accessor, and its corpus rows are not carried here yet: they wait for urn-lib-go#51. This library takes the version number so the two corpora number their rows alike.",
       "v36 (urn-lib-js#74): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses an `ama`, `hrn` or `urn` scheme that is not written in lower case, with no `parseCause`, also with `@<instance>` after it or white space before it. It was judged as a bare path and accepted before (cor:urn:010:02; parseUrn already refuses it). The lower-case spellings and bare paths are unchanged.",
       "v37 (urn-lib-js#77): follow-ups from #75's review, no behaviour change: the raw U+FEFF input of v36 is written `\\ufeff` (a test fails if the file holds a raw one, so an editor cannot strip it into a plain case); the leading-white-space, mid-word case (`aMA:`, `hRn:`, `uRn:`), mixed-case type word, `::` and `#data` refusals (the `#data` row for each of the four functions) now run through every gate function (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn), not only splitNodeUrn. Leading white space is anything JavaScript's `\\s` counts: U+FEFF, U+00A0, U+2003 and U+2028 are in the rows, and a port whose white-space class differs (Go's unicode.IsSpace and TrimSpace do not count U+FEFF; RE2 `\\s` is ASCII only) must still refuse them. Each new case carries onMain as in v27.",
-      "v38 (urn-lib-js#76): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses any input, prefixed or bare, whose first character is not an ASCII letter, an ASCII digit or `@` (the legacy `@<handle>` owner), with no `parseCause`, before the federation check (cor:urn:010:01). Leading white space or an invisible character was read into the memory. It is a first-character test, not a white-space list, so a port needs no Unicode class for it. Trailing and inner white space are unchanged. Rows with `@<instance>` after such an input pin that this test comes before the federation check. Each new case carries onMain as in v27."
+      "v38 (urn-lib-js#76): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses any input, prefixed or bare, whose first character is not an ASCII letter, an ASCII digit or `@` (the legacy `@<handle>` owner), with no `parseCause`, before the federation check (cor:urn:010:01). Leading white space or an invisible character was read into the memory. It is a first-character test, not a white-space list, so a port needs no Unicode class for it. Trailing and inner white space are unchanged. Rows with `@<instance>` after such an input pin that this test comes before the federation check. Each new case carries onMain as in v27.",
+      "v39 (urn-lib-js#81, item 1): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses an `@<handle>` owner whose sigil is not followed by an ASCII letter or digit, in bare input and after a type prefix (`ama:`, `hrn:`, `urn:`), with no `parseCause`, before the federation check (cor:urn:010:01). The rows put U+200B, a space, `-`, a second `@` and `é` after it, and nothing (a lone `@`, and `@` straight before `:` or `::`); main accepted them and read them into the memory. Rows with `@<instance>` after such an input pin that this test comes before the federation check. A letter or digit after the sigil, in any case, is unchanged (`@holger`, `@Holger`, `@amanda`, `@9holger`). A bare `@ama:`, `@hrn:` or `@urn:` is not in this version. Each new case carries onMain as in v27."
     ],
     "source": "amalit-server/src/lib/urn.ts"
   },
@@ -16648,6 +16649,1535 @@
       ],
       "throwsQualified": true,
       "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u200bholger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@\u200bholger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u200bholger",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u200bholger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:@\u200bholger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u200bholger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:@\u200bholger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u200bholger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:mem:@\u200bholger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u200bholger:notes:x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:@\u200bholger::notes::x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u200bholger:notes:x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:@\u200bholger::notes::x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@\u200bholger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@\u200bholger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@\u200bholger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@\u200bholger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:@\u200bholger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "urn:node:@\u200bholger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@\u200bholger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@\u200bholger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u200bholger:notes:x@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@\u200bholger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@\u200bholger::notes::x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@\u200bholger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@ holger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@ holger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@ holger",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@ holger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:@ holger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@ holger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:@ holger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@ holger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:mem:@ holger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@ holger:notes:x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:@ holger::notes::x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@ holger:notes:x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:@ holger::notes::x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@ holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@ holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@ holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@ holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:@ holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "urn:node:@ holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@ holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@ holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@ holger:notes:x@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@ holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@ holger::notes::x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@ holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@-holger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@-holger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@-holger",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@-holger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:@-holger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@-holger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:@-holger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@-holger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:mem:@-holger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@-holger:notes:x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:@-holger::notes::x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@-holger:notes:x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:@-holger::notes::x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@-holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@-holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@-holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@-holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:@-holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "urn:node:@-holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@-holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@-holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@-holger:notes:x@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@-holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@-holger::notes::x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@-holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@@holger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@@holger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@@holger",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@@holger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:@@holger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@@holger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:@@holger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@@holger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:mem:@@holger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@@holger:notes:x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:@@holger::notes::x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@@holger:notes:x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:@@holger::notes::x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@@holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@@holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@@holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@@holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:@@holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "urn:node:@@holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@@holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@@holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@@holger:notes:x@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@@holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@@holger::notes::x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@@holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u00e9holger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@\u00e9holger",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u00e9holger",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u00e9holger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:@\u00e9holger:coder",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u00e9holger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:@\u00e9holger:dev",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u00e9holger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:mem:@\u00e9holger:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u00e9holger:notes:x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:@\u00e9holger::notes::x",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u00e9holger:notes:x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:@\u00e9holger::notes::x",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@\u00e9holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@\u00e9holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@\u00e9holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@\u00e9holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "hrn:node:@\u00e9holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "urn:node:@\u00e9holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@\u00e9holger:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@\u00e9holger::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@\u00e9holger:notes:x@other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@\u00e9holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@\u00e9holger::notes::x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@\u00e9holger:notes:x@other.example"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@:notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@::notes",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@:notes:x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@::notes::x"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger",
+        "org"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@holger",
+        "org"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger",
+        "user"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:@holger::notes::x",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@holger::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@holger::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@holger::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@Holger",
+        "org"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@Holger",
+        "org"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@Holger",
+        "user"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@Holger:notes",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@Holger:notes:x",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:@Holger::notes::x",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@Holger:notes:x"
+      ],
+      "out": {
+        "memoryUrn": "@Holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@Holger::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@Holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@Holger::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@Holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@Holger:notes:x"
+      ],
+      "out": {
+        "memoryUrn": "@Holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@Holger::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@Holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@amanda",
+        "org"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@amanda",
+        "org"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@amanda",
+        "user"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@amanda:notes",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@amanda:notes:x",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:@amanda::notes::x",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@amanda:notes:x"
+      ],
+      "out": {
+        "memoryUrn": "@amanda:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@amanda::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@amanda:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@amanda::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@amanda:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@amanda:notes:x"
+      ],
+      "out": {
+        "memoryUrn": "@amanda:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@amanda::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@amanda:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@9holger",
+        "org"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:@9holger",
+        "org"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@9holger",
+        "user"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@9holger:notes",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@9holger:notes:x",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:@9holger::notes::x",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@9holger:notes:x"
+      ],
+      "out": {
+        "memoryUrn": "@9holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@9holger::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@9holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:@9holger::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@9holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@9holger:notes:x"
+      ],
+      "out": {
+        "memoryUrn": "@9holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:@9holger::notes::x"
+      ],
+      "out": {
+        "memoryUrn": "@9holger:notes",
+        "loc": "x"
+      },
+      "onMain": "green"
     }
   ]
 }
