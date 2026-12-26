@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "corpusVersion": 39,
+    "corpusVersion": 40,
     "grammar": "v1-parity",
     "note": [
       "Language-agnostic conformance corpus. Every urn-lib implementation (js, go, ...) MUST run these. Each case: {fn, in:[args], out?:value, throws?:reasonCode}. `out` present = expected return; `throws` present = expected UrnParseError.reason; neither = void call that must not throw. `throwsAny: true` = the call must throw, with the reason deliberately UNPINNED (any error satisfies it; use `throws` when the reason matters). `offendingSegment` = with `throws`, the parse error exposes the offending part of the input, and it equals the value. `throwsQualified: true` = the call must throw the qualification error (not a parse error). `parseCause` = with `throwsQualified`: the qualification error exposes the underlying parse error, and that error's reason code equals the value; when a `throwsQualified` case states no `parseCause`, the qualification error carries no underlying parse error. `onMain` = documentation only, on cases added from v27 on: \"green\" if the case passed on main when it was added, \"red\" if it did not; the expectation itself is the contract. This is the CONTRACT; ported from amalit-server src/lib/urn.ts. Grammar-v2 cases (flat forms, apprun, #data) are present from v4/v5 onward (see below).",
@@ -44,7 +44,8 @@
       "v36 (urn-lib-js#74): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses an `ama`, `hrn` or `urn` scheme that is not written in lower case, with no `parseCause`, also with `@<instance>` after it or white space before it. It was judged as a bare path and accepted before (cor:urn:010:02; parseUrn already refuses it). The lower-case spellings and bare paths are unchanged.",
       "v37 (urn-lib-js#77): follow-ups from #75's review, no behaviour change: the raw U+FEFF input of v36 is written `\\ufeff` (a test fails if the file holds a raw one, so an editor cannot strip it into a plain case); the leading-white-space, mid-word case (`aMA:`, `hRn:`, `uRn:`), mixed-case type word, `::` and `#data` refusals (the `#data` row for each of the four functions) now run through every gate function (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn), not only splitNodeUrn. Leading white space is anything JavaScript's `\\s` counts: U+FEFF, U+00A0, U+2003 and U+2028 are in the rows, and a port whose white-space class differs (Go's unicode.IsSpace and TrimSpace do not count U+FEFF; RE2 `\\s` is ASCII only) must still refuse them. Each new case carries onMain as in v27.",
       "v38 (urn-lib-js#76): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses any input, prefixed or bare, whose first character is not an ASCII letter, an ASCII digit or `@` (the legacy `@<handle>` owner), with no `parseCause`, before the federation check (cor:urn:010:01). Leading white space or an invisible character was read into the memory. It is a first-character test, not a white-space list, so a port needs no Unicode class for it. Trailing and inner white space are unchanged. Rows with `@<instance>` after such an input pin that this test comes before the federation check. Each new case carries onMain as in v27.",
-      "v39 (urn-lib-js#81, item 1): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses an `@<handle>` owner whose sigil is not followed by an ASCII letter or digit, in bare input and after a type prefix (`ama:`, `hrn:`, `urn:`), with no `parseCause`, before the federation check (cor:urn:010:01). The rows put U+200B, a space, `-`, a second `@` and `é` after it, and nothing (a lone `@`, and `@` straight before `:` or `::`); main accepted them and read them into the memory. Rows with `@<instance>` after such an input pin that this test comes before the federation check. A letter or digit after the sigil, in any case, is unchanged (`@holger`, `@Holger`, `@amanda`, `@9holger`). A bare `@ama:`, `@hrn:` or `@urn:` is not in this version. Each new case carries onMain as in v27."
+      "v39 (urn-lib-js#81, item 1): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses an `@<handle>` owner whose sigil is not followed by an ASCII letter or digit, in bare input and after a type prefix (`ama:`, `hrn:`, `urn:`), with no `parseCause`, before the federation check (cor:urn:010:01). The rows put U+200B, a space, `-`, a second `@` and `é` after it, and nothing (a lone `@`, and `@` straight before `:` or `::`); main accepted them and read them into the memory. Rows with `@<instance>` after such an input pin that this test comes before the federation check. A letter or digit after the sigil, in any case, is unchanged (`@holger`, `@Holger`, `@amanda`, `@9holger`). A bare `@ama:`, `@hrn:` or `@urn:` is not in this version. Each new case carries onMain as in v27.",
+      "v40 (urn-lib-js#80): the boundary gate (assertFullyQualifiedUrn, splitNodeUrn, splitEdgeUrn, splitMemoryUrn) refuses an input whose last character is white space, in bare input and after a type prefix, for every expected type (node, edge, memory, org, user, agent, app and secret), with no `parseCause`, before the federation check (cor:urn:010:01). The list is written out, not `\\s`: tab, newline, U+000B, form feed, carriage return, space, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF (JavaScript's `\\s` misses U+0085 and Go's is ASCII only). Only the last character is judged: white space before a `#data` fragment or before an `@<instance>` is not trailing, inner white space is unchanged (it waits on ruling QAGD), and a trailing U+200B, `-` or `.` stays accepted (the rule is not 'must end in a letter or digit'). The rows put each listed character at the end of the flat `acme.com:specs:foo` and `acme.com:specs`; the six the gate names (space, tab, newline, U+0085, U+00A0, U+FEFF) at the end of the `::` form; and space, newline and U+00A0 at the end of the bare `@<handle>` owner form. Main refused a trailing newline, carriage return, U+2028 and U+2029 only after a type prefix, so those rows are green on main; every other refusal row is red. A second batch pins a trailing space, tab, newline, U+0085, U+00A0 and U+FEFF on the other five types (org, user, agent, app, secret), bare and after a type prefix: they are request inputs, not stored rows, and the rule is the same for every type (Xabat's scope ruling on #84). Each new case carries onMain as in v27."
     ],
     "source": "amalit-server/src/lib/urn.ts"
   },
@@ -19608,6 +19609,4563 @@
         "loc": "x"
       },
       "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\t",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\n",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u000b",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u000b"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\f",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\r",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\r"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u0085",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u00a0",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u1680",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u1680"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2000",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2001",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2001"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2002",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2002"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2003",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2003"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2004",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2004"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2005",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2005"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2006",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2006"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2007",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2007"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2008",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2008"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2009",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2009"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u200a",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u200a"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2028",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2028"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2029",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u2029"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u202f",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u202f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u205f",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u205f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u3000",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u3000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\ufeff",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\t",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\n",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u000b",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u000b"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\f",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\r",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\r"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u0085",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u00a0",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u1680",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u1680"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2000",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2001",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2001"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2002",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2002"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2003",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2003"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2004",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2004"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2005",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2005"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2006",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2006"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2007",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2007"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2008",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2008"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2009",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2009"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u200a",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u200a"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2028",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2028"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2029",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u2029"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u202f",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u202f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u205f",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u205f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u3000",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u3000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\ufeff",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo ",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\t",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\n",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u000b",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u000b"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\f",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\r",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\r"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u0085",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u00a0",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u1680",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u1680"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2000",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2001",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2001"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2002",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2002"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2003",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2003"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2004",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2004"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2005",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2005"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2006",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2006"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2007",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2007"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2008",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2008"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2009",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2009"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u200a",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u200a"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2028",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2028"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u2029",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u2029"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u202f",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u202f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u205f",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u205f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u3000",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u3000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\ufeff",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo ",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\t",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\n",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u000b",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u000b"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\f",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\r",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\r"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u0085",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u00a0",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u1680",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u1680"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2000",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2001",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2001"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2002",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2002"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2003",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2003"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2004",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2004"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2005",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2005"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2006",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2006"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2007",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2007"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2008",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2008"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2009",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2009"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u200a",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u200a"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2028",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2028"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2029",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u2029"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u202f",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u202f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u205f",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u205f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u3000",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u3000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\ufeff",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs ",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\t",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\n",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u000b",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u000b"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\f",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\r",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\r"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u0085",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u00a0",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u1680",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u1680"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2000",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2001",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2001"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2002",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2002"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2003",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2003"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2004",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2004"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2005",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2005"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2006",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2006"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2007",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2007"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2008",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2008"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2009",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2009"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u200a",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u200a"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2028",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2028"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u2029",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u2029"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u202f",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u202f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u205f",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u205f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u3000",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u3000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\ufeff",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs ",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\t",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\n",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u000b",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u000b"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\f",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\r",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\r"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u0085",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u00a0",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u1680",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u1680"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2000",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2001",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2001"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2002",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2002"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2003",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2003"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2004",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2004"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2005",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2005"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2006",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2006"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2007",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2007"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2008",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2008"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2009",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2009"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u200a",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u200a"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2028",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2028"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2029",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u2029"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u202f",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u202f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u205f",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u205f"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u3000",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u3000"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\ufeff",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com::specs::foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\t",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com::specs::foo\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\n",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com::specs::foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\u0085",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com::specs::foo\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\u00a0",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com::specs::foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\ufeff",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com::specs::foo\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\t",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\n",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\u0085",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\u00a0",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\ufeff",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com::specs::foo\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo ",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com::specs::foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\t",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com::specs::foo\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\n",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com::specs::foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\u0085",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com::specs::foo\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\u00a0",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com::specs::foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs::foo\ufeff",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com::specs::foo\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo ",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\t",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\n",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\u0085",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\u00a0",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\ufeff",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com::specs::foo\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs ",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com::specs "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs\t",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com::specs\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs\n",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com::specs\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs\u0085",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com::specs\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs\u00a0",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com::specs\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::specs\ufeff",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com::specs\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com::specs ",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com::specs "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com::specs\t",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com::specs\t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com::specs\n",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com::specs\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com::specs\u0085",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com::specs\u0085"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com::specs\u00a0",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com::specs\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com::specs\ufeff",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com::specs\ufeff"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger:notes:foo ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@holger:notes:foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger:notes:foo\n",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@holger:notes:foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger:notes:foo\u00a0",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "@holger:notes:foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger:notes:foo ",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@holger:notes:foo "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger:notes:foo\n",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@holger:notes:foo\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger:notes:foo\u00a0",
+        "edge"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "@holger:notes:foo\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger:notes ",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@holger:notes "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger:notes\n",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@holger:notes\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger:notes\u00a0",
+        "memory"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "@holger:notes\u00a0"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo  ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo  "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo \t",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo \t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\n\n",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\n\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo bar ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo bar "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo@other.example ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo@other.example\n",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo  ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo  "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo \t",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo \t"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\n\n",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\n\n"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo bar ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo bar "
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo@other.example ",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo@other.example\n",
+        "node"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo #data "
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo bar",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo bar"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo bar"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo bar",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo bar"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo bar"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo bar",
+        "edge"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo bar"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo bar"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo bar",
+        "edge"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo bar"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo bar"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:spe cs",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:spe cs"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:spe cs",
+        "container": [
+          "acme.com",
+          "spe cs"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:spe cs",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:spe cs"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:spe cs",
+        "container": [
+          "acme.com",
+          "spe cs"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo #data"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo ",
+        "fragment": "data"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo  #data"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo  ",
+        "fragment": "data"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo #data"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo ",
+        "fragment": "data"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo  #data"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo  ",
+        "fragment": "data"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo @other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo @other.example",
+        "node"
+      ],
+      "throwsQualified": true,
+      "parseCause": "federation-not-supported",
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u200b",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "acme.com:specs:foo\u200b"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo\u200b"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u200b",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitNodeUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo\u200b"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo\u200b"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo\u200b",
+        "edge"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "acme.com:specs:foo\u200b"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo\u200b"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u200b",
+        "edge"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitEdgeUrn",
+      "in": [
+        "ama:edge:acme.com:specs:foo\u200b"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs",
+        "loc": "foo\u200b"
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs\u200b",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "acme.com:specs\u200b"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs\u200b",
+        "container": [
+          "acme.com",
+          "specs\u200b"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u200b",
+        "memory"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "splitMemoryUrn",
+      "in": [
+        "ama:memory:acme.com:specs\u200b"
+      ],
+      "out": {
+        "memoryUrn": "acme.com:specs\u200b",
+        "container": [
+          "acme.com",
+          "specs\u200b"
+        ],
+        "trailing": []
+      },
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo-",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:specs:foo.",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo-",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:node:acme.com:specs:foo.",
+        "node"
+      ],
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com ",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com\t",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com\n",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com\u0085",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com\u00a0",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com\ufeff",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:acme.com ",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:acme.com\t",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:acme.com\n",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:acme.com\u0085",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:acme.com\u00a0",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:org:acme.com\ufeff",
+        "org"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "holger ",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "holger\t",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "holger\n",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "holger\u0085",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "holger\u00a0",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "holger\ufeff",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger ",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger\t",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger\n",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger\u0085",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger\u00a0",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "@holger\ufeff",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:user:holger ",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:user:holger\t",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:user:holger\n",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:user:holger\u0085",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:user:holger\u00a0",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:user:holger\ufeff",
+        "user"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:coding-agent ",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:coding-agent\t",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:coding-agent\n",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:coding-agent\u0085",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:coding-agent\u00a0",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:coding-agent\ufeff",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:acme.com:coding-agent ",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:acme.com:coding-agent\t",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:acme.com:coding-agent\n",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:acme.com:coding-agent\u0085",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:acme.com:coding-agent\u00a0",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:agent:acme.com:coding-agent\ufeff",
+        "agent"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:myapp ",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:myapp\t",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:myapp\n",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:myapp\u0085",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:myapp\u00a0",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com:myapp\ufeff",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:acme.com:myapp ",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:acme.com:myapp\t",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:acme.com:myapp\n",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:acme.com:myapp\u0085",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:acme.com:myapp\u00a0",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:app:acme.com:myapp\ufeff",
+        "app"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::mykey ",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::mykey\t",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::mykey\n",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::mykey\u0085",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::mykey\u00a0",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "acme.com::mykey\ufeff",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:secret:acme.com:mykey ",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:secret:acme.com:mykey\t",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:secret:acme.com:mykey\n",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "green"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:secret:acme.com:mykey\u0085",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:secret:acme.com:mykey\u00a0",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
+    },
+    {
+      "fn": "assertFullyQualifiedUrn",
+      "in": [
+        "ama:secret:acme.com:mykey\ufeff",
+        "secret"
+      ],
+      "throwsQualified": true,
+      "onMain": "red"
     }
   ]
 }
