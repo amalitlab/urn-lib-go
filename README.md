@@ -61,6 +61,12 @@ if err := urn.ValidateOrgSlug("Acme.com"); err != nil {
 Each case is `{ fn, in, out?, throws? }`; `corpus_test.go` runs every case.
 **Add behavior by adding a corpus case**, not by editing a test in one language.
 
+Provenance of the trailing white space rows (corpus v40, urn-lib-go#63): they were written in `urn-lib-js` (#84) and
+copied here byte for byte, with no generator; `fixtures/corpus.json` is identical in the two libraries, `_meta`
+included, so a note about a row lives here and not in the file. The rows cover every expected type, the refused
+characters, a trailing U+200B (not covered by the rule, so accepted) on node, edge and memory, and white space before a `#data`
+fragment or an `@<instance>`.
+
 ```bash
 go test ./...
 ```

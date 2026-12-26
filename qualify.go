@@ -194,11 +194,12 @@ func refusesNonLowerScheme(input string) bool {
 	return schemeAnyCaseRe.MatchString(input) && !HasSchemePrefix(input)
 }
 
-// trailingWhiteSpace is the white space a URN may not END with (urn-lib-go#63, the twin of urn-lib-js#80). The list is
+// isTrailingWhiteSpace reports a character a URN may not END with (urn-lib-go#63, the twin of urn-lib-js#80). The list is
 // written out, not `\s`: Go's `\s` is ASCII only and JavaScript's misses U+0085, so a shorthand would make the two
-// libraries differ. It names the characters the census counted: tab, newline, U+000B, form feed, carriage return, space,
+// libraries differ. It names the characters the census in urn-lib-js#80 counted (the issue's comments): tab, newline, U+000B, form feed, carriage return, space,
 // U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF. It is NOT "must end in a
-// letter or digit": stored locs can end in other characters, and a trailing U+200B stays accepted.
+// letter or digit": stored locs can end in other characters, and a trailing U+200B is not covered by this rule (it is
+// accepted, not endorsed: cor:urn:010:01 has a name end in a letter or digit; nobody has counted stored locs that do not).
 func isTrailingWhiteSpace(r rune) bool {
 	switch {
 	case r == '\t', r == '\n', r == '\u000B', r == '\f', r == '\r', r == ' ',

@@ -5,8 +5,9 @@ import (
 	"testing"
 )
 
-// urn-lib-go#63: the characters a URN may not END with, written out here a second time (independent of qualify.go) so a
-// change to either list shows. The shared corpus pins the rows; this pins the exact set character by character.
+// urn-lib-go#63: the characters a URN may not END with, typed here a second time, apart from qualify.go. It is a drift
+// guard inside this library (a change to one list shows against the other), not a check against urn-lib-js: the shared
+// corpus is what ties the two libraries. This pins the exact set character by character.
 var trailingRefused = []rune{
 	'\t', '\n', '\u000B', '\f', '\r', ' ', '\u0085', '\u00A0', '\u1680',
 	'\u2000', '\u2001', '\u2002', '\u2003', '\u2004', '\u2005', '\u2006', '\u2007', '\u2008', '\u2009', '\u200A',
@@ -60,14 +61,24 @@ func TestTrailingWhiteSpaceRefusedOnEveryTypeWithNoCause(t *testing.T) {
 			t.Errorf("%s: %+v", expected, nq)
 		}
 	}
-	if _, err := SplitNodeUrn("ama:node:acme.com:specs:foo\u00a0"); err == nil {
-		t.Error("SplitNodeUrn must refuse a trailing U+00A0")
-	}
-	if _, err := SplitEdgeUrn("ama:edge:acme.com:specs:foo\n"); err == nil {
-		t.Error("SplitEdgeUrn must refuse a trailing newline")
-	}
-	if _, err := SplitMemoryUrn("ama:mem:acme.com:specs\t"); err == nil {
-		t.Error("SplitMemoryUrn must refuse a trailing tab")
+	// The decomposers refuse with the same error: a *NotQualifiedError and no ParseCause. These carry no fragment, so the
+	// refusal is the trailing-white-space check in splitNodeLikeUrn itself (a fragment case would be refused for the fragment).
+	for _, c := range []struct {
+		name  string
+		split func() error
+	}{
+		{"SplitNodeUrn", func() error { _, err := SplitNodeUrn("ama:node:acme.com:specs:foo\u00a0"); return err }},
+		{"SplitEdgeUrn", func() error { _, err := SplitEdgeUrn("ama:edge:acme.com:specs:foo\n"); return err }},
+		{"SplitMemoryUrn", func() error { _, err := SplitMemoryUrn("ama:mem:acme.com:specs\t"); return err }},
+	} {
+		nq, ok := c.split().(*NotQualifiedError)
+		if !ok {
+			t.Errorf("%s: want *NotQualifiedError", c.name)
+			continue
+		}
+		if nq.ParseCause != nil {
+			t.Errorf("%s: no ParseCause for this refusal, got %v", c.name, nq.ParseCause)
+		}
 	}
 }
 
@@ -88,4 +99,30 @@ func TestTrailingWhiteSpaceJudgesTheInputAsGiven(t *testing.T) {
 	if _, err := SplitNodeUrn("ama:node:acme.com:specs:foo#data "); err == nil {
 		t.Error("white space after the fragment is trailing and must be refused")
 	}
+}
+
+// `foo#bogus ` is refused at both entry points, with no cause and the input as given; `foo#bogus` is the control. The gate
+// accepts the control, so its refusal of the padded form is the trailing space. The splitter refuses both, and refuses
+// the padded one for the FRAGMENT (`bogus ` is no registered fragment), so this case alone does not cover the splitter's
+// own trailing-white-space check: the fragment-free cases above do.
+func TestTrailingWhiteSpaceAfterAnUnregisteredFragment(t *testing.T) {
+	const padded, control = "ama:node:acme.com:specs:foo#bogus ", "ama:node:acme.com:specs:foo#bogus"
+	check := func(name string, err error, want string) {
+		nq, ok := err.(*NotQualifiedError)
+		if !ok {
+			t.Errorf("%s: want *NotQualifiedError, got %v", name, err)
+			return
+		}
+		if nq.ParseCause != nil || nq.OffendingValue != want {
+			t.Errorf("%s: %+v", name, nq)
+		}
+	}
+	check("gate, padded", AssertFullyQualifiedUrn(padded, "node"), padded)
+	_, err := SplitNodeUrn(padded)
+	check("splitter, padded", err, padded)
+	if err := AssertFullyQualifiedUrn(control, "node"); err != nil {
+		t.Errorf("control: the gate accepts the unpadded form, got %v", err)
+	}
+	_, err = SplitNodeUrn(control)
+	check("splitter, control (refused for the fragment)", err, control)
 }
