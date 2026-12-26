@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 )
 
 // API-boundary URN qualification (spec 022). Ported verbatim from amalit-server
@@ -193,9 +194,45 @@ func refusesNonLowerScheme(input string) bool {
 	return schemeAnyCaseRe.MatchString(input) && !HasSchemePrefix(input)
 }
 
+// trailingWhiteSpace is the white space a URN may not END with (urn-lib-go#63, the twin of urn-lib-js#80). The list is
+// written out, not `\s`: Go's `\s` is ASCII only and JavaScript's misses U+0085, so a shorthand would make the two
+// libraries differ. It names the characters the census counted: tab, newline, U+000B, form feed, carriage return, space,
+// U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF. It is NOT "must end in a
+// letter or digit": stored locs can end in other characters, and a trailing U+200B stays accepted.
+func isTrailingWhiteSpace(r rune) bool {
+	switch {
+	case r == '\t', r == '\n', r == '\u000B', r == '\f', r == '\r', r == ' ',
+		r == '\u0085', r == '\u00A0', r == '\u1680',
+		r >= '\u2000' && r <= '\u200A',
+		r == '\u2028', r == '\u2029', r == '\u202F', r == '\u205F', r == '\u3000', r == '\uFEFF':
+		return true
+	}
+	return false
+}
+
+// refusesTrailingWhiteSpace reports a white space character at the very end of input. It judges the input AS GIVEN:
+// `foo #data` is not trailing (the decomposers strip the fragment and name the text before it `foo `), and neither is
+// white space before an `@<instance>`.
+func refusesTrailingWhiteSpace(input string) bool {
+	r, size := utf8.DecodeLastRuneInString(input)
+	return size > 0 && r != utf8.RuneError && isTrailingWhiteSpace(r)
+}
+
 // AssertFullyQualifiedUrn rejects inputs that lack the fully-qualified shape for
 // expectedType. Checks SHAPE, not full canonical grammar.
+//
+// A white space character at the very end of the input is refused for every expected type (urn-lib-go#63), with no
+// ParseCause and before the federation check, like the start-of-input rules below.
 func AssertFullyQualifiedUrn(input, expectedType string) error {
+	if refusesTrailingWhiteSpace(input) {
+		return &NotQualifiedError{OffendingValue: input, ExpectedType: expectedType}
+	}
+	return assertQualifiedBeforeEnd(input, expectedType)
+}
+
+// assertQualifiedBeforeEnd is every rule of AssertFullyQualifiedUrn except the end-of-input one. The decomposers call it on
+// the text before a `#<fragment>`, whose last character is not the end of the input they were given.
+func assertQualifiedBeforeEnd(input, expectedType string) error {
 	// Anything else in front (white space, an invisible character, punctuation)
 	// is refused, never read as part of the memory (urn-lib-go#56). A test of the
 	// first character, not a white-space list: a list misses characters and
@@ -331,7 +368,11 @@ func splitNodeLikeUrn(input, expectedType string) (NodeLikeURNParts, error) {
 		}
 	}
 
-	if err := AssertFullyQualifiedUrn(urn, expectedType); err != nil {
+	// The end of the input as given, not of the text before a `#<fragment>` (urn-lib-go#63): `foo #data` is not trailing white space.
+	if refusesTrailingWhiteSpace(input) {
+		return NodeLikeURNParts{}, &NotQualifiedError{OffendingValue: input, ExpectedType: expectedType}
+	}
+	if err := assertQualifiedBeforeEnd(urn, expectedType); err != nil {
 		return NodeLikeURNParts{}, err
 	}
 	path := urn
