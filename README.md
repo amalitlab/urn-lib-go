@@ -219,9 +219,16 @@ The gate also refuses any input that does not start with an ASCII letter, a digi
 cor:urn:010:01), and it trims nothing. White space in front (a space, a tab, a no-break space, a byte-order mark),
 punctuation, any other non-ASCII character and an empty string are all refused, so a lower-case scheme after white
 space and a bare path behind punctuation are refused too. The answer is a `*NotQualifiedError` with no
-`ParseCause`, from `AssertFullyQualifiedUrn` and from `SplitNodeUrn` / `SplitEdgeUrn`. Only the front is checked:
-trailing white space is not refused by this rule and stays in the last segment (`loc ` comes back as `loc `). A caller
-that fed the gate text with leading white space must trim it first.
+`ParseCause`, from `AssertFullyQualifiedUrn` and from `SplitNodeUrn` / `SplitEdgeUrn`. This rule checks only the front,
+and it trims nothing: a caller that fed the gate text with leading white space must trim it first.
+
+The gate also refuses, the same way, an input whose **last character** is white space (urn-lib-go#63, the twin of
+urn-lib-js#80): `ama:node:acme.com:specs:foo ` and the bare form, **for every expected type** (node, edge, memory, org,
+user, agent, app and secret). A space, a tab, a newline, U+0085, U+00A0, U+FEFF and the other characters of
+`isTrailingWhiteSpace` are refused; the list is written out in `qualify.go`, not `\s` (Go's `\s` is ASCII only and
+JavaScript's misses U+0085), so the two libraries cannot drift. Only the last character of the input is judged: white
+space before a `#data` fragment or before an `@<instance>` is not trailing, white space inside the URN is unchanged, and a
+trailing U+200B (or `-`, or `.`) stays accepted.
 
 After the `@<handle>` sigil comes an ASCII letter or digit, in bare input and after a type prefix (urn-lib-go#58,
 cor:urn:010:01). A space, an invisible character, a second `@`, any other character or nothing at all there is
