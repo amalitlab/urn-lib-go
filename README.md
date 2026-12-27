@@ -65,7 +65,8 @@ Provenance of the trailing white space rows (corpus v40, urn-lib-go#63): they we
 copied here byte for byte, with no generator; `fixtures/corpus.json` is identical in the two libraries, `_meta`
 included, so a note about a row lives here and not in the file. The rows cover every expected type, the refused
 characters, a trailing U+200B (not covered by the rule, so accepted) on node, edge and memory, and white space before a `#data`
-fragment or an `@<instance>`.
+fragment or an `@<instance>`. The v41 rows (urn-lib-go#67: inner white space stays accepted, and an inner line feed
+after a type prefix is refused) were copied the same way.
 
 ```bash
 go test ./...
@@ -235,6 +236,19 @@ user, agent, app and secret). A space, a tab, a newline, U+0085, U+00A0, U+FEFF 
 JavaScript's misses U+0085), so the two libraries cannot drift. Only the last character of the input is judged: white
 space before a `#data` fragment or before an `@<instance>` is not trailing, white space inside the URN is unchanged, and a
 trailing U+200B (or `-`, or `.`) stays accepted.
+
+The gate is **read-tolerant of white space that is not the last character**, by ruling QAGD = b (Holger, 2026-12-26,
+[urn-lib-js#80](https://github.com/amalitlab/urn-lib-js/issues/80#issuecomment-8102955829); urn-lib-go#67, the twin of
+urn-lib-js#87): a stored loc with white space inside it stays readable. A space, a tab, U+00A0 or U+0085 inside a node or edge
+loc is accepted, and `SplitNodeUrn` and `SplitEdgeUrn` return the loc as written; so is a line feed or U+2028 in the flat
+spelling (`acme.com:specs:foo<LF>bar`). The `ama:`-prefixed spelling does **not** tolerate an inner line feed: it refuses it
+(the prefixed shape test is a `.+`, and Go's `.` does not match a line feed), pinned as a refusal in the corpus as measured.
+An inner U+2028 after a prefix is accepted here (Go's `.` matches it), where `urn-lib-js` refuses it, so that case is not a
+shared row; whether to tolerate or refuse either is open until it is known whether a stored loc holds one. White space before
+a `#data` fragment stays in the loc (`acme.com:specs:foo #data` splits into the loc `foo ` and the fragment `data`). As in the
+trailing rule, only the last character of the input is judged. Refusing white space inside a loc that is being **written** is
+the write side's rule (the server's), never the gate's. The shared corpus pins these as stays-accepted rows and that refusal
+(v41, copied from `urn-lib-js` at its merge of #89 byte for byte).
 
 After the `@<handle>` sigil comes an ASCII letter or digit, in bare input and after a type prefix (urn-lib-go#58,
 cor:urn:010:01). A space, an invisible character, a second `@`, any other character or nothing at all there is
