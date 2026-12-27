@@ -130,6 +130,13 @@ func validatePrincipalRoot(root string) error {
 	if lower == "ama" || lower == "hrn" || lower == "urn" || lower == "server" {
 		return &ParseError{Input: root, Reason: ReasonReservedWordSlug, OffendingSegment: root}
 	}
+	// No person or org takes a root that starts with `tmp-` (QAHQ = a, cor:urn:010:01): the prefix is a server's temporary
+	// handles. Beside the reserved words and before the shape check, so a bare `tmp-` and `TMP-x` answer
+	// reserved-word-slug, as in urn-lib-js. Roots only: ValidateUserSlug still accepts `tmp-x`; parse, qualify and format
+	// never call this.
+	if strings.HasPrefix(lower, "tmp-") {
+		return &ParseError{Input: root, Reason: ReasonReservedWordSlug, OffendingSegment: root}
+	}
 	if err := ValidateUserSlug(root); err != nil {
 		return err
 	}
