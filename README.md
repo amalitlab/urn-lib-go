@@ -254,6 +254,13 @@ After the `@<handle>` sigil comes an ASCII letter or digit, in bare input and af
 cor:urn:010:01). A space, an invisible character, a second `@`, any other character or nothing at all there is
 refused the same way, with no `ParseCause`. A handle in upper case is still accepted.
 
+A malformed `@<handle>` where a handle is allowed is reported **without** its sigil (`-x` for `@-x`, `@x` for `@@x`, the bare
+characters of a 65-character handle with `slug-too-long`); a lone `@` reports its whole path segment (`agent:@:s`); and a type
+marker in the first segment does not move the handle position (`urn:agent:agent:@holger::triage`, and its `memory:` and `app:`
+forms, answer `invalid-charset` with `@holger`). Where no handle is allowed the `@` stays in the segment (`urn:user:@holger`).
+The shared corpus pins these from v43 (urn-lib-js#92, Victor's decision table on amalit-client#55), copied from `urn-lib-js` at
+its merge of #93 byte for byte.
+
 `SplitMemoryUrn` splits a fully-qualified memory URN into `MemoryURN` (flat, colon-joined), `Container` (the atoms
 before a role marker; every atom when there is none), `Marker` and `Value`, and `Trailing`. The marker is the first
 atom after the root that is one of `priv`, `app-user`, `group-mem` (each takes a value) or `system`, `app-mem` (none);
