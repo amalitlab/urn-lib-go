@@ -254,6 +254,12 @@ After the `@<handle>` sigil comes an ASCII letter or digit, in bare input and af
 cor:urn:010:01). A space, an invisible character, a second `@`, any other character or nothing at all there is
 refused the same way, with no `ParseCause`. A handle in upper case is still accepted.
 
+A **bare** input that begins `@ama:`, `@hrn:` or `@urn:` (the whole word, in any case) is refused the same way, before the federation check, so it
+carries no `ParseCause` (urn-lib-go#58 item 2, v44, copied from `urn-lib-js` at its merge of #95 byte for byte). It covers the doubled-colon form
+(`@ama::notes::x`) and every expected type. The prefixed form (`ama:node:@ama:notes:x`) and a longer word (`@amanda:`) are unchanged; the memory
+part `@ama:notes` that `SplitNodeUrn` returns for the prefixed form is itself a bare input, and is refused when fed back to `SplitMemoryUrn` or
+`AssertFullyQualifiedUrn`.
+
 A malformed `@<handle>` where a handle is allowed is reported **without** its sigil (`-x` for `@-x`, `@x` for `@@x`, the bare
 characters of a 65-character handle with `slug-too-long`); a lone `@` reports its whole path segment (`agent:@:s`); and a type
 marker in the first segment does not move the handle position (`urn:agent:agent:@holger::triage`, and its `memory:` and `app:`

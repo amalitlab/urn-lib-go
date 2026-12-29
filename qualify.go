@@ -172,6 +172,12 @@ func refusesOwnerSigil(input string) bool {
 	return sigil != "" && !startsAlnum(input[len(sigil):])
 }
 
+// bareSchemeWordOwnerRe finds a bare input that begins `@ama:`, `@hrn:` or `@urn:`: the scheme word, whole, in any case,
+// as the owner (urn-lib-go#58 item 2, the twin of urn-lib-js#81). Bare input only: after a type prefix
+// (`ama:node:@ama:notes:x`) it is unchanged, and `@amanda:` is not this word. The word list is the one of schemeAnyCaseRe,
+// anchored after the `@`; keep the two in step.
+var bareSchemeWordOwnerRe = regexp.MustCompile(`(?i)^@(?:ama|hrn|urn):`)
+
 // startsAlnum reports that input starts with an ASCII letter or digit. The set
 // is ASCII, so the first byte answers for the first rune.
 func startsAlnum(input string) bool {
@@ -258,6 +264,12 @@ func assertQualifiedBeforeEnd(input, expectedType string) error {
 	// second `@` there was read as part of it (urn-lib-go#58). No ParseCause, and
 	// before the federation check, like the two rules above.
 	if refusesOwnerSigil(input) {
+		return &NotQualifiedError{OffendingValue: input, ExpectedType: expectedType}
+	}
+
+	// A bare `@ama:`, `@hrn:` or `@urn:` (urn-lib-go#58 item 2): the scheme word is not a handle. No ParseCause, and before the
+	// federation check, like the rules above.
+	if bareSchemeWordOwnerRe.MatchString(input) {
 		return &NotQualifiedError{OffendingValue: input, ExpectedType: expectedType}
 	}
 
